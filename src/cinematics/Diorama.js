@@ -8,6 +8,7 @@ import { MOODS } from '../world/Environment.js';
 const HALF = 10;
 const HEIGHT = 15;
 const widthAt = (y) => HALF * (1 - y / HEIGHT);
+const _rainDir = new THREE.Vector3();
 
 function prism(y0, y1, depth, material) {
   const shape = new THREE.Shape();
@@ -217,13 +218,15 @@ export class Diorama {
     this.meadow.visible = false;
     this.scene.add(this.meadow);
 
-    // rain over the bottom
-    const drops = 500;
+    // Rain that always fills the frame: drops live in normalized view space
+    // (nx, ny in -1..1, depth jitter) and are re-projected in front of the
+    // camera every frame, so zooming out never reveals a floating rain patch.
+    const drops = 520;
     const pos = new Float32Array(drops * 6);
-    this.drops = Array.from({ length: drops }, () => [rnd() * 30 - 15, rnd() * 9, rnd() * 4 - 0.5]);
+    this.drops = Array.from({ length: drops }, () => [rnd() * 2 - 1, rnd() * 2 - 1, rnd()]);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    this.rain = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#a9bccf', transparent: true, opacity: 0.3 }));
+    this.rain = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#a9bccf', transparent: true, opacity: 0.28, depthWrite: false }));
     this.rain.frustumCulled = false;
     this.scene.add(this.rain);
   }
@@ -341,13 +344,27 @@ export class Diorama {
     }
     this.walkerGroup.visible = this.fallAmt > 0.01 || this.breathe > 0.05;
 
+    // Re-project the rain sheet so it always spans the camera frustum and
+    // stays between the camera and the triangle (never a background patch).
+    const cam = this.camera;
+    const fwd = _rainDir.subVectors(this.camLook, cam.position).normalize();
+    const vHalf = Math.tan((cam.fov * Math.PI) / 360);
+    // keep every drop in front of the diorama (its front steps reach z ≈ 4)
+    const maxDepth = Math.max(4, cam.position.z - 5.5);
     const pos = this.rain.geometry.attributes.position;
     for (let i = 0; i < this.drops.length; i++) {
       const d = this.drops[i];
-      d[1] -= dt * 9;
-      if (d[1] < 0) d[1] += 9;
-      pos.setXYZ(i * 2, d[0], d[1], d[2] + 2.4);
-      pos.setXYZ(i * 2 + 1, d[0] - 0.03, d[1] + 0.35, d[2] + 2.4);
+      d[1] -= dt * 0.5; // normalized fall speed
+      if (d[1] < -1) d[1] += 2;
+      const depth = Math.min(11 + d[2] * 9, maxDepth); // 11..20 ahead, clamped
+      const halfH = vHalf * depth * 1.25;
+      const halfW = halfH * cam.aspect * 1.1;
+      const x = cam.position.x + fwd.x * depth + d[0] * halfW;
+      const y = cam.position.y + fwd.y * depth + d[1] * halfH;
+      const z = cam.position.z + fwd.z * depth;
+      const len = 0.45 * (depth / 12);
+      pos.setXYZ(i * 2, x, y, z);
+      pos.setXYZ(i * 2 + 1, x - len * 0.08, y + len, z);
     }
     pos.needsUpdate = true;
   }

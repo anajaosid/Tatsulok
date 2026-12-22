@@ -23,23 +23,34 @@ export async function playIntro(game) {
   };
 
   const wait = async (seconds) => {
+    const total = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
     const step = 0.1;
-    for (let t = 0; t < seconds; t += step) {
+    for (let t = 0; t < total; t += step) {
       guard();
-      await g.scheduler.wait(Math.min(step, seconds - t));
+      await g.scheduler.wait(Math.min(step, total - t));
     }
+  };
+
+  // Never let a missing/slow narration file stall the cinematic.
+  const safeVoice = async (id) => {
+    let timer;
+    const timeout = new Promise((resolve) => {
+      timer = setTimeout(() => resolve(null), 4000);
+    });
+    const result = await Promise.race([g.audio.voice(id), timeout]);
+    clearTimeout(timer);
+    if (result) return result;
+    g.audio.voice(id).then((late) => late?.stop?.()).catch(() => {});
+    const duration = g.audio.estimate(id);
+    return { duration, stop() {}, finished: Promise.resolve() };
   };
 
   const narrate = async (id, pause = 0.8) => {
     guard();
-    const handle = await g.audio.voice(id);
+    const handle = await safeVoice(id);
     const text = g.audio.lineText(id);
     g.ui.subtitle('', text);
-    const step = 0.1;
-    for (let t = 0; t < handle.duration + pause; t += step) {
-      guard();
-      await g.scheduler.wait(Math.min(step, handle.duration + pause - t));
-    }
+    await wait(handle.duration + pause);
     g.ui.clearSubtitle(text);
   };
 
@@ -125,8 +136,9 @@ export async function playIntro(game) {
 }
 
 async function wakeUp(g, wait, session) {
+  const sessionChanged = () => g.session !== session;
   const guard = () => {
-    if (g.session !== session) throw new Skip();
+    if (sessionChanged() || g.skipRequested) throw new Skip();
   };
   const skipped = g.skipRequested;
   g.ui.skipHint(null);
@@ -138,20 +150,35 @@ async function wakeUp(g, wait, session) {
   g.world.setActiveGroups(['ibaba', 'stairs']);
   g.environment.update(0.016, { x: -16, y: 1.6, z: -4 }, g.camera.camera, g.renderer, { indoor: true, moodName: 'ibaba' });
 
-  if (!skipped) {
-    const handle = await g.audio.voice('intro_wake');
-    const text = g.audio.lineText('intro_wake');
-    g.ui.subtitle('???', text);
-    await wait(handle.duration + 0.9);
-    g.ui.clearSubtitle(text);
-    guard();
-    // the camera reveals the room
-    g.camera.cut([-16.4, 2.1, -1.0], [-16.8, 1.5, -4.6], [-14.4, 2.5, -0.4], [-16.2, 1.4, -5.0], 7);
-    await wait(1.1);
-    g.fadeTo(0, 1.8);
-    await wait(4.6);
-    guard();
-  } else {
+  try {
+    if (!skipped) {
+      let timer;
+      const timeout = new Promise((resolve) => {
+        timer = setTimeout(() => resolve(null), 4000);
+      });
+      const result = await Promise.race([g.audio.voice('intro_wake'), timeout]);
+      clearTimeout(timer);
+      const handle = result || { duration: g.audio.estimate('intro_wake') };
+      if (!result) g.audio.voice('intro_wake').then((late) => late?.stop?.()).catch(() => {});
+      const text = g.audio.lineText('intro_wake');
+      g.ui.subtitle('???', text);
+      await wait(handle.duration + 0.9);
+      g.ui.clearSubtitle(text);
+      guard();
+      // the camera reveals the room
+      g.camera.cut([-16.4, 2.1, -1.0], [-16.8, 1.5, -4.6], [-14.4, 2.5, -0.4], [-16.2, 1.4, -5.0], 7);
+      await wait(1.1);
+      g.fadeTo(0, 1.8);
+      await wait(4.6);
+      guard();
+    } else {
+      g.effects.fade = 0;
+      g.camera.snap(g.player.pos, 1);
+    }
+  } catch (err) {
+    if (err instanceof Skip && sessionChanged()) throw err; // load/quit: don't start play
+    if (!(err instanceof Skip)) throw err;
+    // skip pressed during the wake-up: fall through to the shared ending
     g.effects.fade = 0;
     g.camera.snap(g.player.pos, 1);
   }
@@ -162,5 +189,6 @@ async function wakeUp(g, wait, session) {
   g.effects.staticAmt = 0;
   g.ui.forceSubtitles = false;
   g.ui.skipHint(null);
+  g.ui.clearSubtitle(); // never leave a narration line stranded on screen
   g.beginPlay();
 }

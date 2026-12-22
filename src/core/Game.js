@@ -245,6 +245,7 @@ export class Game {
     this.sceneManager.update(0.016, true);
     this.camera.snap(this.player.pos, this.player.facing);
     this.ui.showHud(true);
+    this.ui.clearSubtitle();
     this.story.start();
   }
 
@@ -625,20 +626,35 @@ export class Game {
 
     let best = null;
     let bestD = Infinity;
+    let bestDoor = null;
+    let bestDoorD = Infinity;
     for (const it of this.world.interactables) {
       if (Math.abs(player.pos.y - it.y) > 1.3) continue;
       const d = Math.abs(player.pos.x - it.x);
-      if (d > it.r || d >= bestD) continue;
+      if (d > it.r) continue;
       if (Math.abs(player.pos.z - it.z) > (it.zr ?? 1.7)) continue;
       if (it.visible && !it.visible(this)) continue;
-      best = it;
-      bestD = d;
+      if (it.door && d < bestDoorD) {
+        bestDoor = it;
+        bestDoorD = d;
+      }
+      if (d < bestD) {
+        best = it;
+        bestD = d;
+      }
     }
-    const npc = this.npcs.nearest(player);
-    if (npc && npc.dist < bestD + 0.25) {
-      this.ui.prompt(npc.npc.def.label ? `${npc.npc.def.label}` : `Kausapin si ${npc.npc.name}`);
-      if (input.pressed('interact') && player.grounded) this.story.talk(npc.npc);
-      return;
+    // Standing in a doorway always means "go through", even if someone to
+    // talk to is standing just beside it (Bea camps next to the front door).
+    if (bestDoor) {
+      best = bestDoor;
+      bestD = bestDoorD;
+    } else {
+      const npc = this.npcs.nearest(player);
+      if (npc && npc.dist < bestD + 0.25) {
+        this.ui.prompt(npc.npc.def.label ? `${npc.npc.def.label}` : `Kausapin si ${npc.npc.name}`);
+        if (input.pressed('interact') && player.grounded) this.story.talk(npc.npc);
+        return;
+      }
     }
     if (best) {
       const text = typeof best.prompt === 'function' ? best.prompt(this) : best.prompt;

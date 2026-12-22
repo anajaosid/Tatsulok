@@ -58,9 +58,9 @@ export function catwalk(b, x0, x1, y, z = -2.6, { width = 1.8, rails = true, col
  */
 export function doorway(world, { id, x, y, label, inZ = -4, outZ = 0, locked = null, onEnter = null }) {
   world.addInteractable({
-    id: `${id}_in`, x, y, z: outZ, r: 0.9, door: 'in', level: true,
+    id: `${id}_in`, x, y, z: outZ, r: 1.2, door: 'in', level: true,
     prompt: () => (locked?.() ? locked() : `Pumasok: ${label}`),
-    visible: (g) => Math.abs(g.player.pos.z - outZ) < 0.8,
+    visible: (g) => Math.abs(g.player.pos.z - outZ) < 1.0,
     onUse: (g) => {
       if (locked?.()) {
         g.audio.play('fail', { volume: 0.4 });
@@ -73,8 +73,8 @@ export function doorway(world, { id, x, y, label, inZ = -4, outZ = 0, locked = n
     },
   });
   world.addInteractable({
-    id: `${id}_out`, x, y, z: inZ, r: 1.0, door: 'out',
-    prompt: () => 'Lumabas',
+    id: `${id}_out`, x, y, z: inZ, r: 1.5, door: 'out',
+    prompt: () => `Lumabas${label ? ` — ${label}` : ''}`,
     visible: (g) => g.player.pos.z < outZ - 1,
     onUse: (g) => {
       g.player.enterDoor(x, outZ);
