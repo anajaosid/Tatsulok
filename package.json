@@ -1,0 +1,16 @@
+{
+  "name": "tatsulok",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TATSULOK — a Filipino-language 3D pixel-art story game about a civilization built inside a giant triangle.",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "dev": "node tools/serve.mjs",
+    "check": "node --experimental-vm-modules tools/check.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "three": "0.188.0"
+  }
+}

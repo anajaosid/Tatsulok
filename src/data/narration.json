@@ -1,0 +1,77 @@
+{
+  "primaryVoice": "fil-PH-BlessicaNeural",
+  "profiles": {
+    "narrator": { "voice": "fil-PH-BlessicaNeural", "rate": "-8%", "pitch": "-2Hz" },
+    "nanay": { "voice": "fil-PH-BlessicaNeural", "rate": "-10%", "pitch": "-12Hz" },
+    "bea": { "voice": "fil-PH-BlessicaNeural", "rate": "-2%", "pitch": "+40Hz" },
+    "tatay": { "voice": "fil-PH-AngeloNeural", "rate": "-10%", "pitch": "-6Hz" },
+    "manager": { "voice": "fil-PH-AngeloNeural", "rate": "-6%", "pitch": "-16Hz" },
+    "don": { "voice": "fil-PH-AngeloNeural", "rate": "-16%", "pitch": "-10Hz" },
+    "rich": { "voice": "fil-PH-AngeloNeural", "rate": "-4%", "pitch": "+6Hz" },
+    "pa": { "voice": "fil-PH-AngeloNeural", "rate": "-6%", "pitch": "+0Hz" },
+    "radio": { "voice": "fil-PH-AngeloNeural", "rate": "+2%", "pitch": "+3Hz" },
+    "vendor": { "voice": "fil-PH-AngeloNeural", "rate": "-20%", "pitch": "+14Hz" }
+  },
+  "lines": [
+    { "id": "intro_01", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Noong unang panahon, sinabi nilang pantay-pantay ang lahat. Na ang bawat tao ay may pagkakataong umangat. Na ang sipag at tiyaga ang magiging susi sa isang magandang buhay." },
+    { "id": "intro_02", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Ngunit sa isang bansang itinayo sa loob ng isang higanteng tatsulok, hindi lahat ay nagsisimula sa iisang lugar." },
+    { "id": "intro_03", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Sa ibaba naninirahan ang mga taong halos nakalimutan na ng mundo. Dito, ang bawat araw ay isang laban." },
+    { "id": "intro_04", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Ang pagkain ay pinag-iisipan. Ang trabaho ay pinaghihirapan. At ang pangarap na makaakyat... ay unti-unting nagiging alaala." },
+    { "id": "intro_child", "profile": "bea", "speaker": "Bata", "text": "Ma... kailan po tayo makakaakyat?" },
+    { "id": "intro_pa", "profile": "pa", "speaker": "Loudspeaker", "fx": "pa", "text": "Paalala sa lahat ng mamamayan: manatili sa inyong nakatalagang antas. Ang hindi awtorisadong pag-akyat ay may katumbas na parusa." },
+    { "id": "intro_05", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Sa gitna, naroon ang mga nagsisikap. May trabaho. May tahanan. May pagkakataong umangat." },
+    { "id": "intro_06", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Ngunit sa likod ng bawat sahod, may utang. Sa likod ng bawat pangako, may kapalit." },
+    { "id": "intro_manager", "profile": "manager", "speaker": "Manager", "text": "Gusto mong umangat? Matuto kang sumunod." },
+    { "id": "intro_07", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Sa tuktok, tila walang problema. Dito, sagana ang pagkain. Malinis ang mga lansangan. At ang kinabukasan ay tila siguradong-sigurado." },
+    { "id": "intro_rich", "profile": "rich", "speaker": "Residente ng Tuktok", "text": "Hindi namin kasalanan kung hindi nila kayang umakyat." },
+    { "id": "intro_08", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Ngunit may mga bagay na hindi nakikita mula sa ibaba." },
+    { "id": "intro_09", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Sa loob ng maraming taon, iisa ang itinuro sa kanila. Umakyat. Dahil ang nasa itaas ang nagtatagumpay. At ang mga nasa ibaba... ay kailangang magsikap pa." },
+    { "id": "intro_10", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Ngunit walang nagtatanong kung sino ang nagtatayo ng hagdan. Walang nagtatanong kung bakit may mga taong hindi na nakakabalik. At walang nagtatanong... kung bakit tila may sariling buhay ang tatsulok." },
+    { "id": "intro_11", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "May mga nagsasabing gusali lamang ito. May nagsasabing sistema. May iba namang naniniwalang... may kung anong bagay na naninirahan sa ilalim nito." },
+    { "id": "intro_12", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Hindi lahat ng umaakyat ay umaabot sa tuktok. At hindi lahat ng nakakarating doon... ay nakababalik." },
+    { "id": "intro_wake", "profile": "tatay", "speaker": "???", "fx": "whisper", "text": "Gising na. Malalate ka na naman." },
+
+    { "id": "tape_1", "profile": "tatay", "speaker": "Teyp ni Tatay", "fx": "tape", "text": "Elias, anak... kung naririnig mo ito, ibig sabihin hindi ako nakauwi. Patawad. Pero may kailangan kang malaman. Ang hagdan na inaakyat natin araw-araw... hindi iyon itinayo para iangat tayo." },
+    { "id": "tape_2", "profile": "tatay", "speaker": "Teyp ni Tatay", "fx": "tape", "text": "Matagal akong nag-ayos ng mga hagdan. Napansin ko, tuwing may nawawalang tao, tumitibay ang pundasyon. Tuwing may pamilyang nag-aaway, umiinit ang mga pader. Parang... nabubusog." },
+    { "id": "tape_3", "profile": "tatay", "speaker": "Teyp ni Tatay", "fx": "tape", "text": "Ang pag-ikot? Hindi iyan lindol. Paggalaw 'yan ng tiyan. Kaya gumawa ako ng mga pihitan, mga susi ng ikot, para mapihit natin ang sarili nating daan." },
+    { "id": "tape_4", "profile": "tatay", "speaker": "Teyp ni Tatay", "fx": "tape", "text": "Nakarating ako sa tuktok. Maganda, anak. Sobrang ganda. Pero walang tunay na bulaklak dito. Walang tunay na araw. At pinapakain nila ang nasa ilalim... para manatiling maganda ang lahat." },
+    { "id": "tape_5", "profile": "tatay", "speaker": "Teyp ni Tatay", "fx": "tape", "text": "Kung gusto mo itong talunin, huwag kang umakyat nang mag-isa. Hindi ito natatalo ng pinakamalakas o ng pinakamayaman. Nagugutom ito kapag nagtutulungan ang mga tao. Gisingin mo sila. Lahat sila. Sabay-sabay." },
+
+    { "id": "radio_1", "profile": "radio", "speaker": "Radyo Tatsulok", "fx": "radio", "text": "Magandang umaga, mga kababayan sa lahat ng antas. Ito ang Radyo Tatsulok. Ulat panahon: maulan sa Ibaba, maalinsangan sa Gitna, at maaliwalas, gaya ng dati, sa Tuktok." },
+    { "id": "radio_2", "profile": "radio", "speaker": "Radyo Tatsulok", "fx": "radio", "text": "Paalala mula sa Tanggapan ng Antas: ang mga permit sa pag-akyat ay maaaring bawiin anumang oras, nang walang paliwanag." },
+    { "id": "radio_3", "profile": "radio", "speaker": "Radyo Tatsulok", "fx": "radio", "text": "Balita ngayon: tatlong manggagawa ang iniulat na nawawala sa ikalawang hagdan. Ayon sa awtoridad, sila ay kusang bumaba." },
+    { "id": "pa_permit", "profile": "pa", "speaker": "Loudspeaker", "fx": "pa", "text": "Ihanda ang inyong permit. Ang walang permit ay hindi papayagang dumaan." },
+    { "id": "pa_rotate", "profile": "pa", "speaker": "Loudspeaker", "fx": "pa", "text": "Babala. Nagsisimula ang pag-ikot. Kumapit sa pinakamalapit na matatag na bagay. Babala." },
+
+    { "id": "tb_1", "profile": "tatay", "speaker": "Boses sa Radyo", "fx": "radio", "text": "Elias... anak. Nandito ako sa baba. Halika." },
+    { "id": "tb_2", "profile": "bea", "speaker": "Boses sa Radyo", "fx": "radio", "text": "Kuya... natatakot ako. Nasaan ka na, Kuya?" },
+    { "id": "tb_3", "profile": "nanay", "speaker": "Boses sa Radyo", "fx": "radio", "text": "Anak, tama na ang pag-akyat. Bumaba ka na. Bumaba ka na." },
+    { "id": "tb_4", "profile": "tatay", "speaker": "Boses sa Radyo", "fx": "radio", "text": "Walang naghihintay sa iyo sa itaas. Manatili ka rito... sa akin." },
+    { "id": "tb_kulas", "profile": "nanay", "speaker": "Boses sa Radyo", "fx": "radio", "text": "Kulas... mahal. Ang tagal mo naman. Bumaba ka na rito." },
+
+    { "id": "echo_1", "profile": "nanay", "speaker": "Alingawngaw", "fx": "echo", "text": "Anak, kumain ka na ba?" },
+    { "id": "echo_2", "profile": "manager", "speaker": "Alingawngaw", "fx": "echo", "text": "Marami pang gustong pumalit sa iyo." },
+    { "id": "echo_3", "profile": "don", "speaker": "Alingawngaw", "fx": "echo", "text": "Ganyan talaga ang buhay." },
+    { "id": "echo_4", "profile": "bea", "speaker": "Alingawngaw", "fx": "echo", "text": "Kuya, nangako ka." },
+
+    { "id": "vendor_taho", "profile": "vendor", "speaker": "Magtataho", "fx": "street", "text": "Tahoooo! Tahoooo!" },
+    { "id": "vendor_pandesal", "profile": "vendor", "speaker": "Tindero", "fx": "street", "text": "Pandesaaal! Mainit na pandesal!" },
+    { "id": "vendor_balut", "profile": "vendor", "speaker": "Tindero", "fx": "street", "text": "Balut! Penoy, balut!" },
+
+    { "id": "wake_nanay", "profile": "nanay", "speaker": "Nanay Rosa", "text": "Anak, gising na. May bagong araw na naman." },
+    { "id": "don_offer", "profile": "don", "speaker": "Don Aurelio", "text": "Maupo ka, Elias. Lahat ng gusto mo para sa pamilya mo, ibibigay ng tatsulok. Isa lang ang hihilingin nito. Huwag ka nang tumingin sa ibaba." },
+    { "id": "question", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Kung ang pag-angat mo ay nangangahulugang may ibang taong kailangang bumagsak... tagumpay pa rin ba iyon?" },
+
+    { "id": "end_a_1", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "At pinili niyang umupo." },
+    { "id": "end_a_2", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Gumanda ang buhay ng kanyang pamilya. Nagkaroon sila ng malinis na tahanan, sapat na pagkain, at tanawin mula sa itaas." },
+    { "id": "end_a_3", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Sa ibaba, may bagong batang nagtanong sa kanyang ina kung kailan sila makakaakyat." },
+    { "id": "end_a_4", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Walang sumagot. Dahil ang dating nasa ibaba... siya na ngayon ang nagpapasya." },
+    { "id": "end_b_1", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Tinanggihan niya ang upuan. Hinawakan niya ang pingga, at binali ang gulugod ng hagdan." },
+    { "id": "end_b_good", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Gumuho ang mga pader. At sa unang pagkakataon, ang mga taga iba't ibang antas ay nagtagpo sa iisang lupa. Hindi naging madali. Pero may mga kamay na nag-abot." },
+    { "id": "end_b_bad", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Gumuho ang mga pader. Ngunit sa gitna ng alikabok, may nag-aagawan na sa bagong tuktok. Ang pagbabago ay hindi natatapos sa pagbagsak." },
+    { "id": "end_c_1", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Hindi niya kinuha ang upuan. Hindi rin siya nag-isa. Binuksan niya ang lahat ng radyo." },
+    { "id": "end_c_2", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Mula sa ibaba hanggang sa tuktok, iisang tinig ang narinig. Hindi boses ng tatsulok. Boses ng mga tao." },
+    { "id": "end_c_3", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Nang tumigil silang mag-agawan sa hagdan, nagutom ang nasa ilalim. At nang magutom ito nang husto... bumuka ang mga pader." },
+    { "id": "end_c_4", "profile": "narrator", "speaker": "Tagapagsalaysay", "text": "Sa labas, may totoong araw. May totoong lupa. Patag. At walang sinumang kailangang nasa ibaba." }
+  ]
+}

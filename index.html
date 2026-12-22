@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fil">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="TATSULOK — isang Filipino na 3D pixel-art na laro tungkol sa isang lipunang itinayo sa loob ng higanteng tatsulok." />
+    <title>TATSULOK</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/addons/": "./vendor/three/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="game" aria-label="TATSULOK game view"></canvas>
+    <div id="ui"></div>
+    <noscript><p class="noscript">Kailangan ng JavaScript para sa larong ito.</p></noscript>
+    <script>
+      // Boot watchdog: if the module graph fails to load (or the game never
+      // reaches the title screen), paint a visible diagnostic instead of black.
+      window.__bootErrors = [];
+      function __bootShow(reason) {
+        if (window.__tatsulok) return;
+        let box = document.getElementById('__boot');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = '__boot';
+          box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#14090b;color:#f4c9c2;'
+            + 'font:14px/1.5 monospace;padding:6vh 6vw;overflow:auto;white-space:pre-wrap;';
+          document.body.append(box);
+        }
+        box.textContent = 'TATSULOK — hindi nag-start ang laro.\n\n'
+          + 'Reason: ' + reason + '\n'
+          + 'Page: ' + location.href + '\n'
+          + 'Errors:\n  ' + (window.__bootErrors.join('\n  ') || '(wala)') + '\n\n'
+          + 'Subukan: i-reload ang pahina (Ctrl/Cmd+Shift+R).';
+        __bootReport(reason);
+      }
+      addEventListener('error', (e) => {
+        const t = e.target;
+        if (t && t !== window && (t.src || t.href)) window.__bootErrors.push('Failed to load: ' + (t.src || t.href));
+        else if (e.message) window.__bootErrors.push(e.message + (e.filename ? ' @ ' + e.filename + ':' + e.lineno : ''));
+        __bootShow('error');
+      }, true);
+      addEventListener('unhandledrejection', (e) => window.__bootErrors.push('Promise: ' + (e.reason && (e.reason.stack || e.reason.message || e.reason))));
+      // Report boot failures to the dev server so they can be inspected.
+      function __bootReport(reason) {
+        try {
+          fetch('/__report', {
+            method: 'POST',
+            mode: 'cors',
+            body: JSON.stringify({
+              href: location.href,
+              reason,
+              errors: window.__bootErrors,
+              ua: navigator.userAgent,
+              readyState: document.readyState,
+              hasCanvas: !!document.querySelector('canvas'),
+            }),
+          }).catch(() => {});
+        } catch {}
+      }
+      setTimeout(() => {
+        if (!window.__tatsulok) __bootShow('hindi naabot ang title screen sa loob ng 10 segundo');
+      }, 10000);
+    </script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

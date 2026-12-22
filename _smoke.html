@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/"}}</script>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { PixelRenderer } from './src/core/PixelRenderer.js';
+import { CameraController } from './src/core/CameraController.js';
+import { World } from './src/world/World.js';
+import { buildIbaba } from './src/world/districts/ibaba.js';
+import { Environment } from './src/world/Environment.js';
+import { Character } from './src/characters/CharacterModel.js';
+import { look, LOOKS } from './src/data/characters.js';
+try {
+  await Promise.all([document.fonts.load('16px Silkscreen'), document.fonts.load('16px "Pixelify Sans"')]);
+  const canvas = document.getElementById('c');
+  const r = new PixelRenderer(canvas);
+  r.setQuality('high', 1);
+  const scene = new THREE.Scene();
+  const game = { state: { flags: {} }, inventory: { has: () => false } };
+  const world = new World(scene, game);
+  buildIbaba(world);
+  world.finalize();
+  world.setActiveGroups(['ibaba']);
+  const env = new Environment(scene, world);
+  env.setQuality('high');
+  const cam = new CameraController();
+  cam.resize(window.innerWidth / window.innerHeight);
+  const q = new URLSearchParams(location.search);
+  const x = +(q.get('x') || -10), y = +(q.get('y') || 0), z = +(q.get('z') || 0), d = +(q.get('d') || 15);
+  const chars = [];
+  const list = q.get('chars') ? q.get('chars').split(',') : ['elias', 'nanay', 'bea', 'kulas', 'nena', 'boyet'];
+  list.forEach((id, i) => {
+    const c = new Character(look(id));
+    c.group.position.set(x - 3 + i * 1.2, y, z);
+    c.facing = q.get('front') ? 'front' : (i % 2 ? -1 : 1);
+    c.setPose(q.get('pose') || (i === 0 ? 'walk' : 'idle'));
+    c.speed = c.pose === 'walk' ? 3 : 0;
+    scene.add(c.group);
+    chars.push(c);
+  });
+  cam.setFrame({ dist: d, height: 3.3, look: 1.55 });
+  cam.snap({ x, y, z }, 0);
+  const focus = { x, y, z };
+  let t = 0;
+  for (let i = 0; i < 90; i++) {
+    t += 1 / 60;
+    chars.forEach((c) => c.update(1 / 60));
+    world.update(1 / 60, t, focus);
+    env.update(1 / 60, focus, cam.camera, r);
+    cam.update(1 / 60, focus, 0, false);
+  }
+  r.snapGrade(env.mood.grade);
+  r.render(scene, cam.camera, t);
+  window.__info = { calls: r.renderer.info.render.calls, tris: r.renderer.info.render.triangles };
+  window.__done = true;
+} catch (err) {
+  window.__error = String(err && err.stack || err);
+  window.__done = true;
+}
+</script></body></html>
