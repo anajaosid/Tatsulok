@@ -1,0 +1,403 @@
+{
+ "menu": {
+  "file": "music/menu.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 48.0
+ },
+ "ibaba": {
+  "file": "music/ibaba.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 64.0
+ },
+ "gitna": {
+  "file": "music/gitna.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 45.71428
+ },
+ "tuktok": {
+  "file": "music/tuktok.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 53.33334
+ },
+ "underground": {
+  "file": "music/underground.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 56.0
+ },
+ "tension": {
+  "file": "music/tension.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 27.82609
+ },
+ "documentary": {
+  "file": "music/documentary.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 48.0
+ },
+ "kundiman": {
+  "file": "music/kundiman.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 37.89475
+ },
+ "hope": {
+  "file": "music/hope.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 58.18181
+ },
+ "hollow": {
+  "file": "music/hollow.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 53.33334
+ },
+ "rain": {
+  "file": "ambience/rain.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 20.0
+ },
+ "wind": {
+  "file": "ambience/wind.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 24.0
+ },
+ "city": {
+  "file": "ambience/city.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 30.0
+ },
+ "crowd": {
+  "file": "ambience/crowd.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 24.0
+ },
+ "office": {
+  "file": "ambience/office.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 24.0
+ },
+ "garden": {
+  "file": "ambience/garden.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 24.0
+ },
+ "drips": {
+  "file": "ambience/drips.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 24.0
+ },
+ "static": {
+  "file": "ambience/static.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 8.0
+ },
+ "rumble": {
+  "file": "ambience/rumble.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 12.0
+ },
+ "heartbeat": {
+  "file": "ambience/heartbeat.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 3.2
+ },
+ "buzz": {
+  "file": "ambience/buzz.mp3",
+  "loop": true,
+  "offset": 0.25,
+  "length": 4.0
+ },
+ "step_concrete1": {
+  "file": "sfx/step_concrete1.mp3",
+  "loop": false,
+  "length": 0.18
+ },
+ "step_concrete2": {
+  "file": "sfx/step_concrete2.mp3",
+  "loop": false,
+  "length": 0.18
+ },
+ "step_concrete3": {
+  "file": "sfx/step_concrete3.mp3",
+  "loop": false,
+  "length": 0.18
+ },
+ "step_metal1": {
+  "file": "sfx/step_metal1.mp3",
+  "loop": false,
+  "length": 0.18
+ },
+ "step_metal2": {
+  "file": "sfx/step_metal2.mp3",
+  "loop": false,
+  "length": 0.18
+ },
+ "step_metal3": {
+  "file": "sfx/step_metal3.mp3",
+  "loop": false,
+  "length": 0.18
+ },
+ "step_wood1": {
+  "file": "sfx/step_wood1.mp3",
+  "loop": false,
+  "length": 0.18
+ },
+ "step_wood2": {
+  "file": "sfx/step_wood2.mp3",
+  "loop": false,
+  "length": 0.18
+ },
+ "step_water1": {
+  "file": "sfx/step_water1.mp3",
+  "loop": false,
+  "length": 0.18
+ },
+ "step_water2": {
+  "file": "sfx/step_water2.mp3",
+  "loop": false,
+  "length": 0.18
+ },
+ "step_polish1": {
+  "file": "sfx/step_polish1.mp3",
+  "loop": false,
+  "length": 0.68
+ },
+ "step_polish2": {
+  "file": "sfx/step_polish2.mp3",
+  "loop": false,
+  "length": 0.68
+ },
+ "land": {
+  "file": "sfx/land.mp3",
+  "loop": false,
+  "length": 0.18
+ },
+ "jump": {
+  "file": "sfx/jump.mp3",
+  "loop": false,
+  "length": 0.18
+ },
+ "door_open": {
+  "file": "sfx/door_open.mp3",
+  "loop": false,
+  "length": 1.75
+ },
+ "door_close": {
+  "file": "sfx/door_close.mp3",
+  "loop": false,
+  "length": 1.75
+ },
+ "gate": {
+  "file": "sfx/gate.mp3",
+  "loop": false,
+  "length": 2.6
+ },
+ "stair_creak": {
+  "file": "sfx/stair_creak.mp3",
+  "loop": false,
+  "length": 1.4
+ },
+ "pickup": {
+  "file": "sfx/pickup.mp3",
+  "loop": false,
+  "length": 1.41
+ },
+ "coin": {
+  "file": "sfx/coin.mp3",
+  "loop": false,
+  "length": 1.36
+ },
+ "paper": {
+  "file": "sfx/paper.mp3",
+  "loop": false,
+  "length": 0.45
+ },
+ "stamp": {
+  "file": "sfx/stamp.mp3",
+  "loop": false,
+  "length": 0.3
+ },
+ "ui_click": {
+  "file": "sfx/ui_click.mp3",
+  "loop": false,
+  "length": 0.06
+ },
+ "ui_hover": {
+  "file": "sfx/ui_hover.mp3",
+  "loop": false,
+  "length": 0.04
+ },
+ "ui_open": {
+  "file": "sfx/ui_open.mp3",
+  "loop": false,
+  "length": 1.32
+ },
+ "toast": {
+  "file": "sfx/toast.mp3",
+  "loop": false,
+  "length": 1.42
+ },
+ "success": {
+  "file": "sfx/success.mp3",
+  "loop": false,
+  "length": 2.64
+ },
+ "fail": {
+  "file": "sfx/fail.mp3",
+  "loop": false,
+  "length": 2.44
+ },
+ "lever": {
+  "file": "sfx/lever.mp3",
+  "loop": false,
+  "length": 1.6
+ },
+ "gears": {
+  "file": "sfx/gears.mp3",
+  "loop": false,
+  "length": 4.5
+ },
+ "jeepney_horn": {
+  "file": "sfx/jeepney_horn.mp3",
+  "loop": false,
+  "length": 1.78
+ },
+ "jeepney_pass": {
+  "file": "sfx/jeepney_pass.mp3",
+  "loop": false,
+  "length": 4.8
+ },
+ "tricycle": {
+  "file": "sfx/tricycle.mp3",
+  "loop": false,
+  "length": 3.2
+ },
+ "dog1": {
+  "file": "sfx/dog1.mp3",
+  "loop": false,
+  "length": 1.64
+ },
+ "dog2": {
+  "file": "sfx/dog2.mp3",
+  "loop": false,
+  "length": 1.64
+ },
+ "rooster": {
+  "file": "sfx/rooster.mp3",
+  "loop": false,
+  "length": 2.9
+ },
+ "school_bell": {
+  "file": "sfx/school_bell.mp3",
+  "loop": false,
+  "length": 3.4
+ },
+ "pa_chime": {
+  "file": "sfx/pa_chime.mp3",
+  "loop": false,
+  "length": 3.86
+ },
+ "whisper": {
+  "file": "sfx/whisper.mp3",
+  "loop": false,
+  "length": 4.4
+ },
+ "screech": {
+  "file": "sfx/screech.mp3",
+  "loop": false,
+  "length": 3.6
+ },
+ "groan": {
+  "file": "sfx/groan.mp3",
+  "loop": false,
+  "length": 7.0
+ },
+ "groan_deep": {
+  "file": "sfx/groan_deep.mp3",
+  "loop": false,
+  "length": 9.0
+ },
+ "gaze": {
+  "file": "sfx/gaze.mp3",
+  "loop": false,
+  "length": 4.6
+ },
+ "radio_tune": {
+  "file": "sfx/radio_tune.mp3",
+  "loop": false,
+  "length": 1.3
+ },
+ "cough": {
+  "file": "sfx/cough.mp3",
+  "loop": false,
+  "length": 1.68
+ },
+ "can": {
+  "file": "sfx/can.mp3",
+  "loop": false,
+  "length": 1.9
+ },
+ "can_throw": {
+  "file": "sfx/can_throw.mp3",
+  "loop": false,
+  "length": 0.35
+ },
+ "fall": {
+  "file": "sfx/fall.mp3",
+  "loop": false,
+  "length": 2.8
+ },
+ "breath": {
+  "file": "sfx/breath.mp3",
+  "loop": false,
+  "length": 1.3
+ },
+ "hurt": {
+  "file": "sfx/hurt.mp3",
+  "loop": false,
+  "length": 0.5
+ },
+ "splash": {
+  "file": "sfx/splash.mp3",
+  "loop": false,
+  "length": 1.7
+ },
+ "glass": {
+  "file": "sfx/glass.mp3",
+  "loop": false,
+  "length": 1.0
+ },
+ "flash_click": {
+  "file": "sfx/flash_click.mp3",
+  "loop": false,
+  "length": 0.06
+ },
+ "bell_small": {
+  "file": "sfx/bell_small.mp3",
+  "loop": false,
+  "length": 2.0
+ },
+ "thunder": {
+  "file": "sfx/thunder.mp3",
+  "loop": false,
+  "length": 6.5
+ }
+}

@@ -1,0 +1,377 @@
+{
+ "lines": {
+  "intro_02": {
+   "file": "intro_02.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "6d3968f39a8b",
+   "bytes": 46080,
+   "duration": 7.68
+  },
+  "intro_04": {
+   "file": "intro_04.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "c6f2054bc817",
+   "bytes": 63792,
+   "duration": 10.632
+  },
+  "intro_03": {
+   "file": "intro_03.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "045dfc8ee253",
+   "bytes": 48816,
+   "duration": 8.136
+  },
+  "intro_child": {
+   "file": "intro_child.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "e43aa22f5e75",
+   "bytes": 23904,
+   "duration": 3.984
+  },
+  "intro_pa": {
+   "file": "intro_pa.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "b4d1c9ab0b68",
+   "bytes": 55440,
+   "duration": 9.24
+  },
+  "intro_05": {
+   "file": "intro_05.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "38db5a87a109",
+   "bytes": 55872,
+   "duration": 9.312
+  },
+  "intro_manager": {
+   "file": "intro_manager.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "523976183856",
+   "bytes": 24768,
+   "duration": 4.128
+  },
+  "intro_06": {
+   "file": "intro_06.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "35a04051a432",
+   "bytes": 40176,
+   "duration": 6.696
+  },
+  "intro_08": {
+   "file": "intro_08.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "10f0821133d6",
+   "bytes": 24480,
+   "duration": 4.08
+  },
+  "intro_07": {
+   "file": "intro_07.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "856cdb8978ff",
+   "bytes": 73008,
+   "duration": 12.168
+  },
+  "intro_rich": {
+   "file": "intro_rich.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "8565de443961",
+   "bytes": 22320,
+   "duration": 3.72
+  },
+  "intro_09": {
+   "file": "intro_09.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "d5fccf215fc5",
+   "bytes": 78912,
+   "duration": 13.152
+  },
+  "intro_10": {
+   "file": "intro_10.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "d774d380c7cb",
+   "bytes": 79056,
+   "duration": 13.176
+  },
+  "intro_11": {
+   "file": "intro_11.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "c61f1f7c9d75",
+   "bytes": 65232,
+   "duration": 10.872
+  },
+  "intro_wake": {
+   "file": "intro_wake.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "23ed38a5c33d",
+   "bytes": 23904,
+   "duration": 3.984
+  },
+  "intro_12": {
+   "file": "intro_12.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "ca5215587cab",
+   "bytes": 45216,
+   "duration": 7.536
+  },
+  "tape_1": {
+   "file": "tape_1.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "2c960fe94f15",
+   "bytes": 90432,
+   "duration": 15.072
+  },
+  "tape_3": {
+   "file": "tape_3.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "43b84dc7f107",
+   "bytes": 77184,
+   "duration": 12.864
+  },
+  "tape_2": {
+   "file": "tape_2.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "852c6dfcd780",
+   "bytes": 84240,
+   "duration": 14.04
+  },
+  "tape_5": {
+   "file": "tape_5.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "2d2ebb29da84",
+   "bytes": 109584,
+   "duration": 18.264
+  },
+  "radio_1": {
+   "file": "radio_1.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "fdad924dbec1",
+   "bytes": 74736,
+   "duration": 12.456
+  },
+  "tape_4": {
+   "file": "tape_4.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "4571edb8a5cd",
+   "bytes": 98496,
+   "duration": 16.416
+  },
+  "pa_permit": {
+   "file": "pa_permit.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "92414eb633aa",
+   "bytes": 34848,
+   "duration": 5.808
+  },
+  "radio_3": {
+   "file": "radio_3.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "12327585346f",
+   "bytes": 49248,
+   "duration": 8.208
+  },
+  "pa_rotate": {
+   "file": "pa_rotate.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "22612cf7648a",
+   "bytes": 54720,
+   "duration": 9.12
+  },
+  "tb_1": {
+   "file": "tb_1.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "06393b753592",
+   "bytes": 34272,
+   "duration": 5.712
+  },
+  "tb_2": {
+   "file": "tb_2.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "3d8920d1f4b3",
+   "bytes": 26064,
+   "duration": 4.344
+  },
+  "intro_01": {
+   "file": "intro_01.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "7f5f7066a0a6",
+   "bytes": 75456,
+   "duration": 12.576
+  },
+  "tb_3": {
+   "file": "tb_3.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "3178d9fc935a",
+   "bytes": 41328,
+   "duration": 6.888
+  },
+  "tb_4": {
+   "file": "tb_4.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "b48df393faec",
+   "bytes": 33984,
+   "duration": 5.664
+  },
+  "tb_kulas": {
+   "file": "tb_kulas.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "b9e51768f8be",
+   "bytes": 37152,
+   "duration": 6.192
+  },
+  "echo_1": {
+   "file": "echo_1.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "f234f62f2e90",
+   "bytes": 15120,
+   "duration": 2.52
+  },
+  "echo_2": {
+   "file": "echo_2.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "08f125a54ce7",
+   "bytes": 16848,
+   "duration": 2.808
+  },
+  "echo_4": {
+   "file": "echo_4.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "8066bfa9a5b9",
+   "bytes": 13536,
+   "duration": 2.256
+  },
+  "echo_3": {
+   "file": "echo_3.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "08683a198559",
+   "bytes": 15984,
+   "duration": 2.664
+  },
+  "vendor_taho": {
+   "file": "vendor_taho.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "97a2a443dab3",
+   "bytes": 20448,
+   "duration": 3.408
+  },
+  "vendor_pandesal": {
+   "file": "vendor_pandesal.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "73c60c143c41",
+   "bytes": 27072,
+   "duration": 4.512
+  },
+  "wake_nanay": {
+   "file": "wake_nanay.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "4b3b66ca86a6",
+   "bytes": 28800,
+   "duration": 4.8
+  },
+  "vendor_balut": {
+   "file": "vendor_balut.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "dd20913ae2b8",
+   "bytes": 24912,
+   "duration": 4.152
+  },
+  "don_offer": {
+   "file": "don_offer.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "b07ff20c8e51",
+   "bytes": 75600,
+   "duration": 12.6
+  },
+  "question": {
+   "file": "question.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "8548f020c115",
+   "bytes": 37440,
+   "duration": 6.24
+  },
+  "end_a_1": {
+   "file": "end_a_1.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "bd01be974c0a",
+   "bytes": 14400,
+   "duration": 2.4
+  },
+  "end_a_3": {
+   "file": "end_a_3.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "5344fdf14b05",
+   "bytes": 34992,
+   "duration": 5.832
+  },
+  "end_a_4": {
+   "file": "end_a_4.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "e1938585119e",
+   "bytes": 36000,
+   "duration": 6.0
+  },
+  "end_a_2": {
+   "file": "end_a_2.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "21a60c150979",
+   "bytes": 56592,
+   "duration": 9.432
+  },
+  "end_b_1": {
+   "file": "end_b_1.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "ca01a80ecd1a",
+   "bytes": 41904,
+   "duration": 6.984
+  },
+  "end_b_good": {
+   "file": "end_b_good.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "4e7807f35738",
+   "bytes": 78768,
+   "duration": 13.128
+  },
+  "end_b_bad": {
+   "file": "end_b_bad.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "3e08831b1bbc",
+   "bytes": 62496,
+   "duration": 10.416
+  },
+  "end_c_2": {
+   "file": "end_c_2.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "f891ad379444",
+   "bytes": 52992,
+   "duration": 8.832
+  },
+  "end_c_1": {
+   "file": "end_c_1.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "9f08a47c5adb",
+   "bytes": 45792,
+   "duration": 7.632
+  },
+  "end_c_3": {
+   "file": "end_c_3.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "011cc9f66850",
+   "bytes": 52560,
+   "duration": 8.76
+  },
+  "end_c_4": {
+   "file": "end_c_4.mp3",
+   "voice": "fil-PH-BlessicaNeural",
+   "hash": "9eb4c5cadf3c",
+   "bytes": 57312,
+   "duration": 9.552
+  },
+  "radio_2": {
+   "file": "radio_2.mp3",
+   "voice": "fil-PH-AngeloNeural",
+   "hash": "a92ce4a314a0",
+   "bytes": 46224,
+   "duration": 7.704
+  }
+ },
+ "generatedAt": "2026-12-22T13:24:07+00:00",
+ "primaryVoice": "fil-PH-BlessicaNeural"
+}
