@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="geometricPrecision">
+  <rect width="64" height="64" rx="12" fill="#14161d"/>
+  <!-- the triangle: three tiers + the red staircase -->
+  <path d="M32 7 L57 55 H7 Z" fill="#23262e" stroke="#efe6d0" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- TUKTOK cap -->
+  <path d="M32 7 L44.5 31 H19.5 Z" fill="#e8c14a"/>
+  <!-- GITNA band -->
+  <path d="M22.6 36.5 H41.4 L44.5 31 H19.5 Z" fill="#5e8f6a"/>
+  <!-- IBABA band (keeps the grey) -->
+  <path d="M18.4 46 H45.6 L48.2 41.5 H15.8 Z" fill="#6d7078"/>
+  <!-- staircase climbing the face -->
+  <path d="M32 55 v-5 h-4 v-4 h4 v-4 h4 v-4 h-4 v-4 h4 v-4 h-4 v-3" fill="none" stroke="#c23b3b" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+  <!-- a few lit windows -->
+  <rect x="27" y="48" width="2.4" height="2.4" fill="#ffe9a8"/>
+  <rect x="35" y="47" width="2.4" height="2.4" fill="#9fd8ff"/>
+  <rect x="30" y="38.5" width="2.2" height="2.2" fill="#ffe9a8"/>
+  <rect x="36" y="33" width="2" height="2" fill="#ffd9ec"/>
+</svg>

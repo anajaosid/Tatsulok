@@ -31,15 +31,23 @@ export class StealthSystem {
   toggleHide(x, z) {
     const game = this.game;
     if (this.hidden) {
+      // Come back out exactly where you stood — never leave the player
+      // wedged deep in the furniture with no way to reach the door.
+      const back = this.hidden;
       this.hidden = null;
       game.player.hidden = false;
+      game.player.pos.x = back.px;
+      game.player.pos.z = back.pz;
+      game.player.lane = back.pz;
+      game.player.vel.set(0, 0, 0);
       game.audio.play('door_close', { volume: 0.35 });
       game.ui.prompt(null);
+      game.ui.cooldown = 0.3;
       return;
     }
     const hx = x ?? game.player.pos.x;
     const hz = z ?? game.player.pos.z;
-    this.hidden = { x: hx, z: hz };
+    this.hidden = { x: hx, z: hz, px: game.player.pos.x, pz: game.player.pos.z };
     game.player.hidden = true;
     game.player.pos.x = hx;
     game.player.pos.z = hz;

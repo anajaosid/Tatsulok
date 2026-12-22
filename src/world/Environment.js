@@ -71,6 +71,16 @@ const SCRATCH = mood(structuredClone({
 const COLORS = ['skyTop', 'skyBottom', 'fog', 'hemiSky', 'hemiGround', 'sun'];
 const NUMBERS = ['fogNear', 'fogFar', 'hemi', 'sunI', 'rain', 'motes'];
 
+// Below the street the world dissolves into this darkness instead of the
+// pale fog that used to turn the underside into a white void.
+const VOID_TOP = new THREE.Color('#04050a');
+const VOID_BOT = new THREE.Color('#080a10');
+const VOID_FOG = new THREE.Color('#07090e');
+const _v1 = new THREE.Color();
+const _v2 = new THREE.Color();
+const _v3 = new THREE.Color();
+const mix = (a, b, t) => a + (b - a) * t;
+
 export function blendMoods(list, out = SCRATCH) {
   for (const k of COLORS) out[k].setRGB(0, 0, 0);
   for (const k of NUMBERS) out[k] = 0;
@@ -170,8 +180,10 @@ export class Environment {
     this.makeRain();
     this.makeMotes();
     this.makeBackdrops();
+    this.makeUnderside();
     this.lightning = 0;
     this.nextThunder = 18;
+    this.lastCamY = undefined;
   }
 
   setQuality(q) {
@@ -315,6 +327,183 @@ export class Environment {
     this.walls = walls;
   }
 
+  /**
+   * The belly of the triangle: a dark soffit under the street with pipes,
+   * rebar, sagging wires, flickering service lamps and looping drips — plus
+   * debris streaks that rush past while you fall, so the space below the
+   * world reads as a deep shaft instead of an empty white void.
+   */
+  makeUnderside() {
+    const rnd = seeded(77);
+    const g = new THREE.Group();
+    g.visible = false;
+    const dummy = new THREE.Object3D();
+
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(256, 1.4, 48), new THREE.MeshBasicMaterial({ color: '#262a33' }));
+    slab.position.set(0, -1.1, -4);
+    g.add(slab);
+
+    // damp stains on the concrete belly
+    const stainGeo = new THREE.BoxGeometry(1, 1, 1);
+    const stains = new THREE.InstancedMesh(stainGeo, new THREE.MeshBasicMaterial({ color: '#1a1d24' }), 46);
+    for (let i = 0; i < 46; i++) {
+      dummy.position.set(-122 + rnd() * 244, -1.83, -24 + rnd() * 44);
+      dummy.scale.set(2 + rnd() * 6, 0.05, 1.5 + rnd() * 5);
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      stains.setMatrixAt(i, dummy.matrix);
+    }
+    stains.computeBoundingSphere();
+    g.add(stains);
+
+    // horizontal service pipes
+    const pipeMat = new THREE.MeshBasicMaterial({ color: '#4a525e' });
+    const rustMat = new THREE.MeshBasicMaterial({ color: '#6a4c34' });
+    for (let i = 0; i < 14; i++) {
+      const len = 26 + rnd() * 60;
+      const r = 0.13 + rnd() * 0.2;
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 6), rnd() < 0.4 ? rustMat : pipeMat);
+      pipe.rotation.z = Math.PI / 2;
+      pipe.position.set(-95 + rnd() * 190, -2.15 - rnd() * 1.3, -22 + rnd() * 40);
+      g.add(pipe);
+    }
+
+    // hanging rebar / wire stubs
+    const stubs = new THREE.InstancedMesh(stainGeo, new THREE.MeshBasicMaterial({ color: '#14161b' }), 70);
+    for (let i = 0; i < 70; i++) {
+      const h = 0.5 + rnd() * 2.1;
+      dummy.position.set(-122 + rnd() * 244, -1.8 - h / 2, -24 + rnd() * 44);
+      dummy.scale.set(0.06, h, 0.06);
+      dummy.rotation.set(0, 0, (rnd() - 0.5) * 0.35);
+      dummy.updateMatrix();
+      stubs.setMatrixAt(i, dummy.matrix);
+    }
+    stubs.computeBoundingSphere();
+    g.add(stubs);
+
+    // long sagging wires
+    const wires = new THREE.InstancedMesh(stainGeo, new THREE.MeshBasicMaterial({ color: '#101216' }), 26);
+    for (let i = 0; i < 26; i++) {
+      dummy.position.set(-115 + rnd() * 230, -2.5 - rnd() * 1.6, -22 + rnd() * 40);
+      dummy.scale.set(7 + rnd() * 16, 0.04, 0.04);
+      dummy.rotation.set(0, 0, (rnd() - 0.5) * 0.2);
+      dummy.updateMatrix();
+      wires.setMatrixAt(i, dummy.matrix);
+    }
+    wires.computeBoundingSphere();
+    g.add(wires);
+
+    // dim service lamps (their glow is animated in updateUnderside)
+    this.lampGeo = new THREE.BoxGeometry(0.8, 0.2, 0.3);
+    this.undersideLampMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    const lamps = new THREE.InstancedMesh(this.lampGeo, this.undersideLampMat, 34);
+    this.undersideLampPos = [];
+    for (let i = 0; i < 34; i++) {
+      const x = -120 + rnd() * 240;
+      const z = -22 + rnd() * 42;
+      dummy.position.set(x, -1.87, z);
+      dummy.scale.set(1, 1, 1);
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      lamps.setMatrixAt(i, dummy.matrix);
+      this.undersideLampPos.push({ phase: rnd() * 9, warm: rnd() < 0.75 });
+      lamps.setColorAt(i, new THREE.Color(1, 0.75, 0.45));
+    }
+    lamps.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    lamps.computeBoundingSphere();
+    this.undersideLamps = lamps;
+    g.add(lamps);
+
+    // looping water drips
+    const dripCount = 70;
+    this.dripSeeds = [];
+    const dpos = new Float32Array(dripCount * 6);
+    for (let i = 0; i < dripCount; i++) {
+      this.dripSeeds.push({ x: -122 + rnd() * 244, z: -24 + rnd() * 44, t: rnd(), speed: 0.3 + rnd() * 0.5, top: -1.9, len: 0.5 + rnd() * 1.0 });
+    }
+    const dg = new THREE.BufferGeometry();
+    dg.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
+    this.drips = new THREE.LineSegments(dg, new THREE.LineBasicMaterial({ color: '#8fa8bd', transparent: true, opacity: 0.7 }));
+    this.drips.frustumCulled = false;
+    g.add(this.drips);
+
+    // debris streaks around the camera while falling
+    const debCount = 90;
+    this.debrisSeeds = [];
+    const bpos = new Float32Array(debCount * 6);
+    for (let i = 0; i < debCount; i++) {
+      this.debrisSeeds.push({ nx: rnd() * 2 - 1, ny: rnd() * 2 - 1, z: 2 + rnd() * 11, s: 0.4 + rnd() });
+    }
+    const bg = new THREE.BufferGeometry();
+    bg.setAttribute('position', new THREE.BufferAttribute(bpos, 3));
+    this.debris = new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: '#a8a196', transparent: true, opacity: 0 }));
+    this.debris.frustumCulled = false;
+    g.add(this.debris);
+
+    this.scene.add(g);
+    this.underside = g;
+  }
+
+  updateUnderside(dt, camera, drop) {
+    const camY = camera.position.y;
+    const show = camY < 0.5 || drop > 2.5;
+    this.underside.visible = show;
+    if (show) {
+      const dp = this.drips.geometry.attributes.position;
+      for (let i = 0; i < this.dripSeeds.length; i++) {
+        const d = this.dripSeeds[i];
+        d.t += dt * d.speed;
+        if (d.t > 1) {
+          d.t = 0;
+          d.x = -122 + Math.random() * 244;
+          d.z = -24 + Math.random() * 44;
+        }
+        const y = d.top - d.t * 8;
+        dp.setXYZ(i * 2, d.x, y, d.z);
+        dp.setXYZ(i * 2 + 1, d.x, y + d.len, d.z);
+      }
+      dp.needsUpdate = true;
+
+      const col = new THREE.Color();
+      for (let i = 0; i < this.undersideLampPos.length; i++) {
+        const l = this.undersideLampPos[i];
+        const flick = 0.72 + 0.28 * Math.sin(this.time * 2.7 + l.phase) + (Math.random() < 0.008 ? -0.5 : 0);
+        const f = Math.max(0.18, flick);
+        if (l.warm) col.setRGB(1 * f, 0.74 * f, 0.42 * f);
+        else col.setRGB(0.55 * f, 0.72 * f, 0.9 * f);
+        this.undersideLamps.setColorAt(i, col);
+      }
+      this.undersideLamps.instanceColor.needsUpdate = true;
+    }
+
+    // debris rushing past while the camera drops
+    const debK = Math.max(0, Math.min(1, (drop - 2.5) / 8));
+    const deb = this.debris;
+    deb.visible = debK > 0.03;
+    if (deb.visible) {
+      deb.material.opacity = debK * 0.8;
+      const bp = deb.geometry.attributes.position;
+      const cam = camera.position;
+      const move = (1.4 + drop) * dt;
+      for (let i = 0; i < this.debrisSeeds.length; i++) {
+        const s = this.debrisSeeds[i];
+        s.ny += move / 9;
+        if (s.ny > 1) {
+          s.ny -= 2;
+          s.nx = Math.random() * 2 - 1;
+          s.z = 2 + Math.random() * 11;
+        }
+        const x = cam.x + s.nx * 13;
+        const y = cam.y + s.ny * 9;
+        const z = cam.z - s.z;
+        const len = 0.6 + s.s * (0.5 + drop * 0.18);
+        bp.setXYZ(i * 2, x, y, z);
+        bp.setXYZ(i * 2 + 1, x, y - len, z);
+      }
+      bp.needsUpdate = true;
+    }
+  }
+
   /** Used by story events: a moment where every light stutters. */
   shudder(seconds = 1.2) {
     this.flicker = Math.max(this.flicker, seconds);
@@ -326,11 +515,19 @@ export class Environment {
     const m = (this.mood = blendMoods(list));
     const k = 1 - Math.exp(-3 * dt);
     const fog = this.scene.fog;
-    fog.color.lerp(m.fog, k);
-    fog.near = damp(fog.near, m.fogNear + (indoor ? 8 : 0), 3, dt);
-    fog.far = damp(fog.far, m.fogFar + (indoor ? 20 : 0), 3, dt);
-    this.skyUniforms.top.value.lerp(m.skyTop, k);
-    this.skyUniforms.bottom.value.lerp(m.skyBottom, k);
+    // depth below the street: 0 at grade, 1 five units down
+    const camY0 = camera.position.y;
+    const drop0 = this.lastCamY === undefined ? 0 : (this.lastCamY - camY0) / Math.max(dt, 0.001);
+    const voidK = Math.max(0, Math.min(1, -camY0 / 5)) * 0.97;
+    // …and a fast descent darkens the world on its own (the fall)
+    const fallK = Math.max(0, Math.min(0.9, (drop0 - 2) / 10));
+    const darkK = Math.max(voidK, fallK);
+    this.lastCamY = camY0;
+    fog.color.lerp(_v1.copy(m.fog).lerp(VOID_FOG, darkK), k);
+    fog.near = damp(fog.near, mix(m.fogNear, 2, darkK) + (indoor ? 8 : 0), 3, dt);
+    fog.far = damp(fog.far, mix(m.fogFar, 52, darkK) + (indoor ? 20 : 0), 3, dt);
+    this.skyUniforms.top.value.lerp(_v2.copy(m.skyTop).lerp(VOID_TOP, darkK), k);
+    this.skyUniforms.bottom.value.lerp(_v3.copy(m.skyBottom).lerp(VOID_BOT, darkK), k);
     this.skyUniforms.time.value = this.time;
     this.skyUniforms.clouds.value = damp(this.skyUniforms.clouds.value, m.name === 'tuktok' ? 0.5 : m.name === 'under' ? 0 : 0.09, 2, dt);
     this.sky.position.copy(camera.position);
@@ -351,10 +548,10 @@ export class Environment {
 
     this.hemi.color.lerp(m.hemiSky, k);
     this.hemi.groundColor.lerp(m.hemiGround, k);
-    this.hemi.intensity = (damp(this.hemi.userData.base ?? m.hemi, m.hemi, 3, dt)) * stutter * this.boost + flash;
+    this.hemi.intensity = (damp(this.hemi.userData.base ?? m.hemi, m.hemi, 3, dt)) * stutter * this.boost * (1 - darkK * 0.32) + flash;
     this.hemi.userData.base = damp(this.hemi.userData.base ?? m.hemi, m.hemi, 3, dt);
     this.sun.color.lerp(m.sun, k);
-    this.sun.intensity = m.sunI * stutter * (indoor ? 0.55 : 1) + flash * 1.5;
+    this.sun.intensity = (m.sunI * stutter * (indoor ? 0.55 : 1) + flash * 1.5) * (1 - darkK * 0.55);
     const sx = Math.round(focus.x * 2) / 2;
     const sy = Math.round(focus.y * 2) / 2;
     this.sun.position.set(sx - 9, sy + 18, 13);
@@ -364,11 +561,13 @@ export class Environment {
     this.updateRain(dt, focus, indoor ? 0 : m.rain);
     this.updateMotes(dt, focus, m.motes, m.moteColor);
 
-    this.backdrops.ibaba.visible = focus.y > -5 && focus.y < 22;
-    this.backdrops.gitna.visible = focus.y > 12 && focus.y < 50;
-    this.backdrops.tuktok.visible = focus.y > 44;
+    this.backdrops.ibaba.visible = focus.y > -5 && focus.y < 22 && darkK < 0.45;
+    this.backdrops.gitna.visible = focus.y > 12 && focus.y < 50 && darkK < 0.45;
+    this.backdrops.tuktok.visible = focus.y > 44 && darkK < 0.45;
     this.capstone.visible = focus.y > 40;
-    this.walls.visible = focus.y > -5;
+    this.walls.visible = focus.y > -5 && darkK < 0.55;
+
+    this.updateUnderside(dt, camera, drop0);
 
     renderer.updateGrade(grade || m.grade, dt);
   }

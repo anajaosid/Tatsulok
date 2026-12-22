@@ -555,6 +555,10 @@ export class Game {
     this.story.update(dt);
     this.hunger.update(dt);
     this.sceneManager.update(dt);
+    this.environment.update(dt, player.pos, this.camera.camera, this.renderer, {
+      indoor: !!this.sceneManager.current?.interior,
+      moodName: null,
+    });
     this.updateInteraction();
     this.updateWritings(dt);
     this.updateAutosave(dt);
