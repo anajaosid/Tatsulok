@@ -79,15 +79,6 @@ export class Story {
       return;
     }
 
-    // First time you REACH the landing — by rail or by walking up the steps —
-    // the middle flight knocks out of line (rider path fires via rail onEnd;
-    // this catches everyone else; m3Stuck inside midStairs dedupes).
-    if (level === 'ibaba' && !g.player.rail && !s.flags.m3Stuck && g.quests.is('m3', 0) &&
-        p.x > 43.6 && p.x < 48.6 && p.y > 9 && p.y < 11.5) {
-      this.midStairs();
-      return;
-    }
-
     // The trail through the Tuktok (m6 → m7), whichever way you got up here.
     if (level === 'tuktok' && !s.flags.tuktokWired && g.quests.started('m6')) {
       s.flags.tuktokWired = true;
@@ -145,55 +136,10 @@ export class Story {
     g.autosaveSoon();
   }
 
-  /** First time the player reaches the mid landing during act 3. */
-  async midStairs() {
-    const g = this.game;
-    if (!g.quests.is('m3', 0) || g.state.flags.m3Stuck) return;
-    g.state.flags.m3Stuck = true;
-    await this.run(async (d) => {
-      await d.narrate('Kumalampag ang buong istruktura. Parang may ibinaling na malaking buto sa loob ng pader.');
-      g.audio.play('rumble', { volume: 0.8 });
-      g.camera.shake(0.35);
-      g.flashColor.set('#000000');
-      g.flashEffect('flash', 0.5, 0.5);
-      const handle = await g.audio.voice('pa_rotate');
-      const text = g.audio.lineText('pa_rotate');
-      g.ui.subtitle('P.A.', text);
-      await d.wait(Math.min(handle.duration + 0.6, 9));
-      g.ui.clearSubtitle(text);
-      await g.world.setModule('spine', 1, { duration: 3 });
-      await d.narrate('Huminto ang kalahating hagdan sa gitna ng hangin. May pingga sa landing — kailangan mong ihanay ito.');
-      if (g.quests.is('m3', 0)) g.quests.advance('m3');
-    });
-    g.autosaveSoon();
-  }
-
-  async useSpineLever() {
-    const g = this.game;
-    if (g.world.modules.get('spine')?.anim) {
-      g.toast('Umaandar pa ang hagdan — sandali lang.', { kind: 'info' });
-      return;
-    }
-    if (g.state.flags.m3Aligned) {
-      g.toast('Nakaayos na ang hagdan.', { kind: 'good' });
-      return;
-    }
-    await this.run(async (d) => {
-      await d.narrate('Hinawakan mo ang pingga. Mabigat — parang may pumipigil. Ngunit hila mo pa rin.');
-      g.audio.play('lever', { volume: 0.8 });
-      g.camera.shake(0.2);
-      g.state.flags.m3Aligned = true; // gate opens; the anim itself still blocks boarding
-      await g.world.setModule('spine', 0, { duration: 3.5 });
-      await d.narrate('Bumalik ang hagdan sa lugar niya. Tumunog ang bakal na parang nagpapasalamat.');
-      if (g.quests.is('m3', 1)) g.quests.advance('m3');
-      g.social.reputation(2, 'Naayos ang gitnang hagdan');
-    });
-    g.autosaveSoon();
-  }
-
+  /** First time the player reaches the top of the central staircase. */
   async topOfStairs() {
     const g = this.game;
-    if (g.quests.is('m3', 2) || g.quests.is('m3', 1)) {
+    if (g.quests.active('m3')) {
       g.quests.complete('m3');
       if (!g.quests.started('m4')) g.quests.start('m4');
       g.social.log('Umakyat ka patungong Gitna', 'good');

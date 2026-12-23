@@ -20,9 +20,7 @@ export const QUESTS = {
   m3: {
     title: 'Ang Unang Akyat', main: true, act: 'IBABA',
     stages: [
-      { text: 'Umakyat sa hagdan patungong Gitna.', at: [40, 8] },
-      { text: 'Gumalaw ang hagdan! Hanapin ang pingga para ihanay ito.', at: [35, 15] },
-      { text: 'Ituloy ang pag-akyat sa Gitna.', at: [40, 30] },
+      { text: 'Umakyat sa hagdan patungong Gitna.', at: [40, 15] },
     ],
   },
   m4: {

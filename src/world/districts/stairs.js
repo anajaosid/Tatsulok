@@ -1,10 +1,8 @@
-// The central staircase: Ibaba to Gitna, with the flight that refuses to stay
-// aligned — and the lever that answers back.
+// The central staircase: Ibaba to Gitna — one connected switchback flight
+// (right, left, right), no moving parts, no gaps.
 
-import * as THREE from 'three';
 import { mat } from '../kit/materials.js';
-import { Builder } from '../kit/Builder.js';
-import { stairFlight, catwalk, lever } from '../kit/architecture.js';
+import { stairFlight, catwalk } from '../kit/architecture.js';
 import * as P from '../kit/props.js';
 
 const Z = -2.4;
@@ -23,21 +21,8 @@ export function buildStairs(world) {
   catwalk(b, 43.6, 48.6, 10, Z, { width: 2.2, color: '#7a7f84' });
   b.solid(43.6, 48.6, 9.6, 10, Z - 1.1, Z + 1.1);
 
-  // flight B lives in a module: it is the part that gets knocked out of line
-  const spine = new THREE.Group();
-  const data = { solids: [], lamps: [] };
-  const mb = new Builder(spine, data);
-  stairFlight(mb, [7.8, -5, 0], [-7.8, 5, 0], { width: 2.1, step });
-  mb.finalize();
-  world.addModule({
-    id: 'spine',
-    group: spine,
-    pivot: [39.4, 15, Z],
-    angles: [0, -0.42],
-    level: 'ibaba',
-    parentGroup: 'stairs',
-    solids: [[], []],
-  });
+  // flight B: the middle leg of the switchback — static, always connected
+  stairFlight(b, [47.2, 10, Z], [31.6, 20, Z], { width: 2.1, step });
 
   // landing 2 and flight C
   catwalk(b, 29.4, 34.4, 20, Z, { width: 2.2, color: '#7a7f84' });
@@ -60,15 +45,10 @@ export function buildStairs(world) {
     flag: 'cleared',
     group: 'stairs',
     surface: 'concrete',
-    onEnd: (game, node) => {
-      if (node === 's1') game.story.midStairs();
-    },
   });
   world.addRail('s1', 's2', 'stair', {
     via: [[46.6, 10.4, -1.5], [31.2, 19.8, -1.5]],
-    flag: 'm3Aligned', // you must pull the lever before the middle flight rides
-    module: 'spine',
-    moduleState: 0,
+    flag: 'cleared',
     group: 'stairs',
     surface: 'concrete',
   });
@@ -82,8 +62,6 @@ export function buildStairs(world) {
     },
   });
 
-  // the lever that realigns the middle flight
-  lever(b, 46.9, 10, -1.2, '#e8b93c');
   // "W" hint at the foot of the stairs — the climb key, plain as day
   b.sign(35.7, 2.6, -1.7, ['W — AKYAT', 'HAGDAN PA GITNA'], { h: 0.9, bg: '#f5d547', fg: '#111111', stripe: '#111111' });
   b.box(35.7, 1.3, -1.76, 0.1, 2.6, 0.1, mat('metal', '#6b7075'));
@@ -95,19 +73,6 @@ export function buildStairs(world) {
       : 'Umakyat sa Gitna (W) — kailangan ng pahintulot'),
     onUse: (game) => game.toast('Gamitin ang W para umakyat sa hagdan.', { kind: 'info' }),
   });
-  world.addInteractable({
-    id: 'spine_lever',
-    x: 46.9,
-    y: 10,
-    z: -1.2,
-    r: 1.8,
-    zr: 2.4,
-    prompt: (game) =>
-      game.state.flags.m3Aligned ? 'Pingga — nakaayos na' : game.state.flags.m3Stuck ? 'Ihanay ang nawalay na hagdan' : 'Lumang pingga sa landing',
-    visible: (game) => game.state.flags.m3Stuck === true,
-    onUse: (game) => game.story.useSpineLever(),
-  });
-
   // warning signs and clutter
   b.sign(37, 12.5, -4.5, ['▲ HAGDAN PAATAS ▲', 'KUMAPIT'], { h: 1.1, bg: '#f5d547', fg: '#111', stripe: '#111' });
   P.wires(b, 30, 50, 16, -4.2, 6, 71);

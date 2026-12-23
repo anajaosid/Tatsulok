@@ -206,8 +206,8 @@ export class Player {
         g.toast('Walang pahintulot — puntahan si Kapitana Luz sa Barangay Hall.', { kind: 'info', duration: 5 });
       }
     } else if (rail.flag === 'm3Aligned' || rail.module) {
-      if (g.state.flags.m3Aligned) g.toast('Umaandar pa ang hagdan — sandali lang.', { kind: 'info', duration: 4 });
-      else g.toast('Hindi nakaayos ang gitnang hagdan — hanapin ang pingga sa landing.', { kind: 'info', duration: 5 });
+      // legacy gates (old saves) — no longer produced by any rail
+      g.toast('Hindi pa kayang umakyat dito.', { kind: 'info', duration: 4 });
     }
   }
 
