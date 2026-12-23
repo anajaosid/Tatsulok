@@ -468,9 +468,11 @@ function stairBase(world, b) {
   // barrier arm and sign
   b.box(32.0, 0.6, -1.7, 0.18, 1.2, 0.18, mat('painted_clean', '#e0c23c'));
   for (let i = 0; i < 6; i++) b.box(32.3 + i * 0.35, 1.15, -1.7, 0.35, 0.1, 0.06, mat('painted_clean', i % 2 ? '#c0392b' : '#f0f0f0'), { shadow: false, rz: 0.35 }) ;
-  b.sign(40, 5.2, -4.0, ['▲ GITNA ▲', 'KAILANGAN NG PAHINTULOT'], { h: 1.2, bg: '#f5d547', fg: '#111111', stripe: '#111111' });
-  b.box(36.2, 2.9, -4.05, 0.12, 5.8, 0.12, mat('metal', '#6b7075'));
-  b.box(43.8, 2.9, -4.05, 0.12, 5.8, 0.12, mat('metal', '#6b7075'));
+  // mounted in FRONT of the flight so it reads from the street (it used to sit
+  // behind the stairs where only its back was visible)
+  b.sign(40, 5.2, -1.1, ['▲ GITNA ▲', 'KAILANGAN NG PAHINTULOT'], { h: 1.2, bg: '#f5d547', fg: '#111111', stripe: '#111111' });
+  b.box(36.2, 2.9, -1.15, 0.12, 5.8, 0.12, mat('metal', '#6b7075'));
+  b.box(43.8, 2.9, -1.15, 0.12, 5.8, 0.12, mat('metal', '#6b7075'));
   // loudspeaker pole
   b.cyl(27.8, 3, -3.6, 0.09, 0.11, 6, mat('metal', '#707478'), { seg: 6 });
   P.loudspeaker(b, 27.8, 5.9, -3.4, -1);

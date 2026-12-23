@@ -37,6 +37,7 @@ export function buildGitna(world) {
   terminal(world, b);
   munisipyo(world, b);
   tuktokAccess(world, b);
+  terminus(world, b);
 
   // ---- areas (HUD name + ambience) ----
   world.addArea({ id: 'g_kanluran', name: 'Terminal Kanluran', level: 'gitna', x0: -70, x1: -52, y0: Y - 2, y1: Y + 6 });
@@ -151,7 +152,7 @@ function streetEast(world, b, rnd) {
   P.queueRope(b, 70, 75.6, Y, -2.2);
   P.monobloc(b, 20.6, Y, -2.2, '#e9e6dc');
   P.monobloc(b, 22.2, Y, -2.4, '#dfe4ea');
-  P.trashPile(b, 47, Y, -2.8, 7, 6);
+  P.trashPile(b, 62, Y, -2.8, 7, 6);
   P.crate(b, 67.2, Y, -2.6, 0.8, 0.2);
   P.puddle(b, 44, Y + 0.01, 0.9, 1.5, 0.5, '#7f929c');
   b.sign(71, Y + 3.0, -3.34, ['MUNISIPYO', 'LUNGSOD NG TATSULOK'], { h: 0.85, bg: '#efe6d0', fg: '#1f4e8a', stripe: '#1f4e8a' });
@@ -161,7 +162,8 @@ function streetEast(world, b, rnd) {
 
 function terminal(world, b) {
   P.jeepney(b, 38, Y, -4.4, { sign: 'GITNA - TERMINAL', facing: 1 });
-  P.jeepney(b, 45.5, Y, -4.8, { sign: 'TUKTOK - IKOT', facing: -1, body: '#cfd4d9', stripe: '#2e6db4' });
+  // parked east of the stairhead so its roof never clips the raised landing
+  P.jeepney(b, 56.5, Y, -4.8, { sign: 'TUKTOK - IKOT', facing: -1, body: '#cfd4d9', stripe: '#2e6db4' });
   P.tricycle(b, 33.5, Y, -1.6, { color: '#3d7a68', facing: 1 });
   P.bench(b, 35.4, Y, -2.5, 2.2, '#7a6a55');
   P.streetLamp(world, b, 42, Y, -3.4, { color: '#ffe2b0', h: 6, flicker: true });
@@ -194,6 +196,25 @@ function munisipyo(world, b) {
     visible: (game) => game.player.pos.z < -1.6,
     onUse: (game) => game.story.munisipyo(),
   });
+}
+
+/* ------------------------------------------------ map-end terminus */
+
+function terminus(world, b) {
+  // The deck stops at x −70 / 97; without these the world just ends in a
+  // white sky with distant buildings floating in it.
+  const wall = mat('concrete_dirty', '#77736c');
+  const dark = mat('chb', '#5f5b54');
+  for (const [x0, x1] of [[-84, -70], [97, 111]]) {
+    b.block(x0, x1, Y - 6, Y + 13, -13.6, 6.2, wall);
+    b.solid(x0, x1, Y - 6, Y + 13, -13.6, 6.2);
+    // a few dark window slots so the end reads as a building, not a wall
+    for (let wy = Y + 1.6; wy < Y + 11; wy += 3.1)
+      for (let wx = x0 + 1.6; wx < x1 - 1; wx += 3.4)
+        b.box(wx, wy, 6.22, 1.4, 1.7, 0.06, dark, { shadow: false });
+    // roof cap
+    b.block(x0 - 0.4, x1 + 0.4, Y + 13, Y + 13.7, -14, 6.6, mat('concrete', '#8f8b83'));
+  }
 }
 
 /* ------------------------------------------- the way up (m6 gate) */
