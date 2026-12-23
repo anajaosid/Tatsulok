@@ -176,8 +176,12 @@ export class Player {
         const blocked = world.blockedRailNear(this.pos.x, this.pos.y, 0.75);
         if (blocked && blocked.flag === 'cleared') {
           const g = this.game;
-          if (!g.quests.started('m2')) g.quests.start('m2');
-          g.toast('Walang pahintulot — puntahan si Kapitana Luz sa Barangay Hall.', { kind: 'info', duration: 5 });
+          if (g.inventory.has('clearance')) {
+            g.toast('May clearance ka na — ipakita kay Guwardiya Dodong (E).', { kind: 'info', duration: 5 });
+          } else {
+            if (!g.quests.started('m2')) g.quests.start('m2');
+            g.toast('Walang pahintulot — puntahan si Kapitana Luz sa Barangay Hall.', { kind: 'info', duration: 5 });
+          }
         }
       }
       return false;

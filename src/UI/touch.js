@@ -44,21 +44,9 @@ export class TouchControls {
     for (const c of [...this.heldCodes]) this.key(c, false);
   }
 
-  /** hide the browser chrome (address bar) while playing */
-  toggleFullscreen() {
-    const el = document.documentElement;
-    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-    if (fsEl) {
-      (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
-      return;
-    }
-    const req = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (!req) {
-      this.game.toast?.('Hindi sinusuportahan ng browser na ito ang fullscreen.', { kind: 'info' });
-      return;
-    }
-    Promise.resolve(req.call(el)).catch(() => {});
-    try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch {}
+  /** fullscreen lives in the main menu / settings — delegate to the game */
+  toggleFullscreen(labelEl) {
+    this.game.toggleFullscreen(labelEl);
   }
 
   build(root) {
@@ -135,24 +123,37 @@ export class TouchControls {
       btn('E', 'KeyE', 'primary'));
     const corner = h('div.tcorner', btn('≡', 'Escape'));
 
-    /* top-left icon row, right under the stats: fullscreen + bag/talaarawan/mapa */
-    const fs = h('div.tbtn.ticon', '⛶');
-    fs.title = 'Fullscreen';
-    fs.addEventListener('pointerdown', (e) => { e.preventDefault(); this.toggleFullscreen(); });
-    const icons = h('div.ticons', fs, btn('🎒', 'KeyI', 'ticon'), btn('📔', 'KeyJ', 'ticon'), btn('🗺', 'KeyM', 'ticon'));
+    /* top-left tab, right under the stats: coded icons (no emoji) for
+       bag / talaarawan / mapa. The handle minimizes the whole row — tap it
+       again to bring it back, exactly like the stats panel. No X anywhere. */
+    const ico = (paths) => h('span.tico', {
+      html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`,
+    });
+    const bagSvg = '<path d="M8 8V6a4 4 0 0 1 8 0v2"/><rect x="5" y="8" width="14" height="13" rx="2"/><path d="M9 13h6"/>';
+    const bookSvg = '<path d="M12 5c-2-1.4-4.4-2-7-2v15c2.6 0 5 .6 7 2 2-1.4 4.4-2 7-2V3c-2.6 0-5 .6-7 2z"/><path d="M12 5v15"/>';
+    const mapSvg = '<path d="M9 4 3 6.5v14L9 18l6 2.5 6-2.5v-14L15 6.5 9 4z"/><path d="M9 4v14M15 6.5v14"/>';
+    const bagBtn = btn(ico(bagSvg), 'KeyI', 'ticon');
+    const bookBtn = btn(ico(bookSvg), 'KeyJ', 'ticon');
+    const mapBtn = btn(ico(mapSvg), 'KeyM', 'ticon');
+    const iconsRow = h('div.ticons-row', bagBtn, bookBtn, mapBtn);
+    const iconsHandle = h('div.ticons-handle', h('span.tico', {
+      html: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+    }));
+    const icons = h('div.ticons', iconsHandle, iconsRow);
+    iconsHandle.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      icons.classList.toggle('closed');
+    });
 
     this.el.append(this.stickBase, cluster, icons, corner);
     root.append(this.el);
 
-    /* rotate-to-landscape gate */
+    /* rotate-to-landscape gate (fullscreen lives in the main menu / settings) */
     this.rot = h('div.rotate-screen.hidden',
       h('div.phone-icon'),
       h('h2', 'Ikot ang cellphone — PAHALANG'),
       h('p', 'I-play ang TATSULOK nang pahalagang pahalang (landscape).'),
       h('small', 'Rotate your phone to landscape to play'));
-    const gateFs = h('button.gate-fs', '⛶ Fullscreen — itago ang browser bar');
-    gateFs.addEventListener('click', () => this.toggleFullscreen());
-    this.rot.append(gateFs);
     root.append(this.rot);
   }
 

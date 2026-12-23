@@ -1366,35 +1366,80 @@ kbd {
   .hud-hints { display: none; }
 }
 
-/* ---- fix5: top icon row (near the stats) + gate fullscreen ---- */
+/* ---- fix5/6: top icon tab (near the stats), collapsible, coded icons ---- */
 .ticons {
   position: absolute;
   top: max(114px, calc(env(safe-area-inset-top) + 114px));
   left: max(14px, env(safe-area-inset-left));
   display: flex;
-  gap: min(1.8vmin, 10px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
   pointer-events: none;
+}
+.ticons-row {
+  display: flex;
+  gap: min(1.8vmin, 10px);
+}
+.ticons.closed .ticons-row { display: none; }
+.ticons-handle {
+  pointer-events: auto;
+  width: min(7.5vmin, 34px);
+  height: min(7.5vmin, 34px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 14, 0.72);
+  border: 2px solid #3d3a33;
+  border-radius: 4px;
+  color: #f5d547;
+  cursor: pointer;
+  touch-action: none;
 }
 .ticons .tbtn {
   pointer-events: auto;
   width: min(8.5vmin, 42px);
   height: min(8.5vmin, 42px);
-  font-size: min(4vmin, 18px);
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
-.gate-fs {
-  margin-top: 18px;
-  padding: 10px 18px;
-  font: inherit;
-  font-size: 15px;
-  letter-spacing: 0.04em;
-  color: #f5d547;
-  background: rgba(10, 10, 14, 0.85);
-  border: 2px solid #f5d547;
-  border-radius: 4px;
-  cursor: pointer;
+.tico {
+  display: flex;
+  width: 58%;
+  height: 58%;
 }
-.gate-fs:active { background: #f5d547; color: #111; }
+.tico svg { width: 100%; height: 100%; display: block; }
+.ticons-handle .tico { width: 56%; height: 56%; }
 @media (orientation: landscape) and (max-height: 520px) {
   .ticons { top: max(104px, calc(env(safe-area-inset-top) + 104px)); }
 }
+
+/* stats: click to minimize / click again to show */
+.hud-stats {
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hud-stats::after {
+  content: '▾';
+  position: absolute;
+  top: 7px;
+  right: -15px;
+  color: #c9c4b4;
+  font-size: 12px;
+  pointer-events: none;
+}
+.hud-stats.min { width: auto; padding: 6px 12px; }
+.hud-stats.min::after { content: '▸'; }
+.hud-stats.min .bar,
+.hud-stats.min .weight,
+.hud-stats.min .tiny { display: none; }
+
+/* settings: never let words collide — rows wrap when tight */
+.settings-grid { gap: 14px 26px; }
+.setting { flex-wrap: wrap; row-gap: 4px; column-gap: 14px; }
+.setting > span { flex: 1 1 auto; min-width: 0; }
+.setting > :last-child { margin-left: auto; flex-shrink: 0; }

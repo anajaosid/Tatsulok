@@ -454,6 +454,29 @@ export class Game {
     this.flashEffect('flash', amount, 0.5);
   }
 
+  /** Fullscreen toggle (hides the browser chrome). Optional labelEl's text is
+   *  refreshed to 'Buksan' / 'Lumabas' once the state settles. */
+  toggleFullscreen(labelEl) {
+    const el = document.documentElement;
+    const active = () => document.fullscreenElement || document.webkitFullscreenElement;
+    if (active()) {
+      (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+    } else {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req) {
+        this.toast?.('Hindi sinusuportahan ng browser na ito ang fullscreen.', { kind: 'info' });
+      } else {
+        Promise.resolve(req.call(el)).catch(() => {});
+        try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch {}
+      }
+    }
+    if (labelEl) {
+      setTimeout(() => {
+        labelEl.textContent = active() ? 'Lumabas' : 'Buksan';
+      }, 350);
+    }
+  }
+
   wallWriting(text, x, y) {
     const { texture, width, height } = signTexture(text, { bg: null, fg: '#e8d8d0', size: 24, border: null });
     const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0, depthWrite: false });

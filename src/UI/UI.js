@@ -24,6 +24,9 @@ export class UI {
   build() {
     this.hud = h('div.hud.hidden');
     this.stat = h('div.hud-stats');
+    // click the stats to minimize them, click again to bring them back
+    this.stat.title = 'I-click para i-minimize / ibalik';
+    this.stat.addEventListener('click', () => this.stat.classList.toggle('min'));
     this.objective = h('div.hud-objective');
     this.hints = h('div.hud-hints');
     this.detect = h('div.hud-detect.hidden', h('span.eye', '◉'), h('div.meter', h('i')));

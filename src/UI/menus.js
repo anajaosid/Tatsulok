@@ -40,6 +40,7 @@ export function titleScreen(game) {
       }, { attrs: { 'data-focus': !hasSave } }),
       btn('I-load ang Laro', () => game.ui.open(slotScreen(game, 'load'))),
       btn('Mga Setting', () => game.ui.open(settingsScreen(game))),
+      btn('Buong screen', () => game.toggleFullscreen()),
       btn('Mga Kontrol', () => game.ui.open(controlsScreen(game))),
       btn('Tungkol', () => game.ui.open(aboutScreen(game))),
     ),
@@ -190,9 +191,7 @@ export function settingsScreen(game) {
           row('Resolution scale', slider(s.resScale, 0.6, 1.5, 0.1, (v) => set({ resScale: v }))),
           row('Outline', toggle(s.outline, (v) => set({ outline: v }))),
           row('Buong screen', btn(document.fullscreenElement ? 'Lumabas' : 'Buksan', (e) => {
-            if (document.fullscreenElement) document.exitFullscreen?.();
-            else document.documentElement.requestFullscreen?.().catch(() => {});
-            e.currentTarget.textContent = document.fullscreenElement ? 'Buksan' : 'Lumabas';
+            game.toggleFullscreen(e.currentTarget);
           })),
         ),
         h(

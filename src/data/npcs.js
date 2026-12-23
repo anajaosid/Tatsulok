@@ -42,7 +42,7 @@ export const NPC_DEFS = [
     bark: ['May mga litrato ako sa bahay...', 'Nawawala ang mga tao rito. Umuuwi na lang walang dala.', 'Tumulong ka, anak.'],
   },
   {
-    id: 'dodong', look: 'dodong', name: 'Guwardiya Dodong', level: 'ibaba', x: 30.6, y: 0, z: -2.9, talk: true, reach: 1.6,
+    id: 'dodong', look: 'dodong', name: 'Guwardiya Dodong', level: 'ibaba', x: 30.6, y: 0, z: -2.9, talk: true, reach: 1.6, zr: 3.4,
     bark: ['Pahintulot muna bago umakyat.', 'Huwag kang magmadali. Lahat dahan-dahan.', 'May mga umaakyat nang walang papel. Hindi na bumabalik.'],
   },
   {
