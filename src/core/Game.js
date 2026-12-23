@@ -28,6 +28,7 @@ import { Diorama } from '../cinematics/Diorama.js';
 import { playIntro } from '../cinematics/Intro.js';
 import { DeathSequence } from '../cinematics/DeathSequence.js';
 import { UI } from '../UI/UI.js';
+import { TouchControls } from '../UI/touch.js';
 import { titleScreen, pauseScreen, loadingScreen, endingScreen } from '../UI/menus.js';
 import { inventoryScreen, journalScreen, mapScreen } from '../UI/panels.js';
 
@@ -68,6 +69,7 @@ export class Game {
     this.areaName = '';
     this.autosaveTimer = 0;
     this.ui = new UI(this, uiRoot);
+    this.touch = new TouchControls(this, uiRoot);
     this.errors = [];
   }
 

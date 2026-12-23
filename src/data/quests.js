@@ -61,7 +61,7 @@ export const QUESTS = {
   },
 
   /* optional */
-  relief: { title: 'Relief Goods', act: 'IBABA', stages: [{ text: 'Ihatid ang relief pack kina Lola Pacing, Aling Cora, Mang Tonyo at Aling Liza.' }, { text: 'Bumalik kay Kapitana Luz.', at: [-41, 0] }] },
+  relief: { title: 'Relief Goods', act: 'IBABA', stages: [{ text: 'Ihatid ang relief pack kina Lola Pacing, Aling Cora, Mang Tonyo at Aling Liza.', at: [[20.4, 0], [78, 0], [-57, 0], [-66.5, 0]] }, { text: 'Bumalik kay Kapitana Luz.', at: [-41, 0] }] },
   kulas: {
     title: 'Ang Boses sa Radyo', act: 'IBABA',
     stages: [

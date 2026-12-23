@@ -190,7 +190,8 @@ export function mapScreen(game) {
     });
   const tracked = game.quests.tracked();
   const p = game.player.pos;
-  const target = tracked?.at ? `<g class="pulse"><polygon points="${sx(tracked.at[0])},${sy(tracked.at[1]) - 22} ${sx(tracked.at[0]) - 6},${sy(tracked.at[1]) - 32} ${sx(tracked.at[0]) + 6},${sy(tracked.at[1]) - 32}" fill="#ffd23f"/></g>` : '';
+  const atPoints = !tracked?.at ? [] : (Array.isArray(tracked.at[0]) ? tracked.at : [tracked.at]);
+  const target = atPoints.map(([tx, ty]) => `<g class="pulse"><polygon points="${sx(tx)},${sy(ty) - 22} ${sx(tx) - 6},${sy(ty) - 32} ${sx(tx) + 6},${sy(ty) - 32}" fill="#ffd23f"/></g>`).join('');
   const svg = `<svg viewBox="0 0 600 490" role="img" aria-label="Mapa ng tatsulok">
     <polygon points="${sx(0)},${sy(TRIANGLE.apexY)} ${sx(TRIANGLE.halfBase)},${sy(TRIANGLE.baseY)} ${sx(-TRIANGLE.halfBase)},${sy(TRIANGLE.baseY)}" fill="#1b1b22" stroke="#8a7a5a" stroke-width="3"/>
     <polygon points="${sx(0)},${sy(112)} ${sx(31)},${sy(88)} ${sx(-31)},${sy(88)}" fill="#c9a227" opacity="0.8"/>

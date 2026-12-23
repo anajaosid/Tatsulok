@@ -155,6 +155,10 @@ export class StealthSystem {
     game.redFlash(0.6);
     game.audio.play('hurt', { volume: 0.8 });
     game.toast('Hinuli ka. Ibinagsak ka sa baba ng hagdan.', { kind: 'bad', duration: 5 });
+    if (!game.state.flags.cleared && game.player.pos.y < 5 && !game.quests.started('m2')) {
+      game.quests.start('m2');
+      game.toast('Kailangan ng pahintulot — puntahan si Kapitana Luz sa Barangay Hall.', { kind: 'info', duration: 6 });
+    }
     game.player.place(30.4, 0, -0.5);
     game.camera.snap(game.player.pos, 1);
     game.story.balikSaIbaba?.();

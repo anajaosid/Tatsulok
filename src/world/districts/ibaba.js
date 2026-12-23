@@ -111,7 +111,9 @@ function backdropTown(b, rnd) {
       const w = 3.5 + rnd() * (layer ? 7 : 5);
       const h = (layer ? 7 : 4) + rnd() * (layer ? 9 : 5);
       const wall = mat(rnd() < 0.35 ? 'chb' : rnd() < 0.5 ? 'concrete_dirty' : 'painted', tones[Math.floor(rnd() * tones.length)]);
-      b.block(x, x + w - 0.25, 0, h, z - 3, z, wall, { shadow: layer === 0 });
+      // extend deep below the street so the skyline never floats over the void
+      // when seen from Gitna, Tuktok or the apex
+      b.block(x, x + w - 0.25, -70, h, z - 3, z, wall, { shadow: layer === 0 });
       const floors = Math.floor(h / 2.3);
       for (let f = 0; f < floors; f++)
         for (let wx = x + 0.7; wx < x + w - 0.9; wx += 1.35) {
@@ -411,6 +413,8 @@ function eskinita(world, b) {
     for (let i = 0; i < 3; i++) b.box(x0 + 0.4 + rnd() * (x1 - x0 - 0.8), rnd() * h, z + 0.04, 0.6, 0.5, 0.02, mat(rnd() < 0.5 ? 'yero' : 'wood', '#9d8f80'), { rz: (rnd() - 0.5) * 0.15, shadow: false });
   }
   P.wires(b, 9, 30, 6.4, -2.0, 7, 21);
+  P.streetLamp(world, b, 11.8, 0, -4.9, { color: '#ffb46a', h: 4.4 });
+  b.sign(11.9, 2.7, -5.34, ['ESKINITA →', 'TULOY ANG DAAN'], { h: 0.5, bg: '#f4eed8', fg: '#1f2a44' });
   P.sampayan(b, 14.6, 20, 3.5, -5.0, 3);
   P.fishballCart(b, 24.6, 0, -2.4);
   // Mang Kulas' corner: stool, radio, crate
@@ -451,11 +455,16 @@ function stairBase(world, b) {
   const concrete = mat('concrete', '#96928a');
   // great columns that carry the staircase
   for (const x of [30.6, 49.4]) b.cyl(x, 13.5, -4.6, 0.75, 0.9, 27, concrete, { seg: 12 });
-  // guard post
-  b.block(29.4, 31.8, 0, 2.6, -4.2, -2.8, mat('painted', '#8c9296'));
-  P.windowUnit(b, 30.6, 1.5, -2.78, 1.3, 0.8, { lit: true, grill: false, litColor: '#cfe6ff' });
+  // guard post — a real room with an open doorway, Dodong inside it
+  b.block(29.4, 31.8, 0, 2.6, -4.2, -3.9, mat('painted', '#8c9296'));
+  b.block(29.4, 29.7, 0, 2.6, -4.2, -2.8, mat('painted', '#8c9296'));
+  b.block(31.5, 31.8, 0, 2.6, -4.2, -2.8, mat('painted', '#8c9296'));
+  b.block(29.7, 30.1, 0, 2.6, -3.1, -2.8, mat('painted', '#8c9296'));
+  b.block(31.1, 31.5, 0, 2.6, -3.1, -2.8, mat('painted', '#8c9296'));
+  b.block(30.1, 31.1, 2.15, 2.6, -3.1, -2.8, mat('painted', '#8c9296'));
+  P.windowUnit(b, 29.75, 1.5, -2.78, 0.55, 0.8, { lit: true, grill: false, litColor: '#cfe6ff' });
   P.yeroRoof(b, 29.4, 31.8, 2.6, -4.2, -2.8, { color: '#9aa7b0' });
-  b.sign(30.6, 2.25, -2.72, 'GUWARDIYA', { h: 0.3, bg: '#1f3a5a', fg: '#fff' });
+  b.sign(30.6, 2.375, -2.72, 'GUWARDIYA', { h: 0.26, bg: '#1f3a5a', fg: '#fff' });
   // barrier arm and sign
   b.box(32.0, 0.6, -1.7, 0.18, 1.2, 0.18, mat('painted_clean', '#e0c23c'));
   for (let i = 0; i < 6; i++) b.box(32.3 + i * 0.35, 1.15, -1.7, 0.35, 0.1, 0.06, mat('painted_clean', i % 2 ? '#c0392b' : '#f0f0f0'), { shadow: false, rz: 0.35 }) ;

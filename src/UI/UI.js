@@ -34,10 +34,11 @@ export class UI {
     this.cardEl = h('div.title-card');
     this.subEl = h('div.subtitle.hidden');
     this.bubbleLayer = h('div.bubbles');
+    this.worldTarget = h('div.world-target.hidden', h('i'));
     this.dialogueEl = h('div.dialogue.hidden');
     this.screenLayer = h('div.screens');
     this.skipEl = h('div.skip.hidden');
-    this.root.append(this.bubbleLayer, this.hud, this.promptEl, this.subEl, this.dialogueEl, this.cardEl, this.banner, this.toasts, this.screenLayer, this.skipEl);
+    this.root.append(this.worldTarget, this.bubbleLayer, this.hud, this.promptEl, this.subEl, this.dialogueEl, this.cardEl, this.banner, this.toasts, this.screenLayer, this.skipEl);
   }
 
   /* ------------------------------ HUD ------------------------------ */
@@ -77,7 +78,9 @@ export class UI {
       this.objective.append(h('div.q-title', `${tracked.main ? '▲' : '△'} ${tracked.title}`), h('div.q-text', tracked.text));
     if (this.game.areaName) this.objective.append(h('div.q-area', this.game.areaName));
     clear(this.hints);
-    this.hints.append(`${inp.label('inventory')} Gamit · ${inp.label('journal')} Talaarawan · ${inp.label('map')} Mapa · ${inp.label('pause')} Menu`);
+    this.hints.append(this.game.touch?.enabled
+      ? 'Joystick: galaw · E: makipag-ugnayan · ≡: menu'
+      : `${inp.label('inventory')} Gamit · ${inp.label('journal')} Talaarawan · ${inp.label('map')} Mapa · ${inp.label('pause')} Menu`);
   }
 
   setDetection(value) {
@@ -172,6 +175,33 @@ export class UI {
       b.el.style.display = out.visible ? '' : 'none';
       b.el.style.transform = `translate(-50%, -100%) translate(${Math.round(out.x)}px, ${Math.round(out.y)}px)`;
     }
+    this.updateWorldTarget(out);
+    this.game.touch?.sync?.();
+  }
+
+  /** Gold▼ floating over the tracked objective when it is on this level. */
+  updateWorldTarget(out = {}) {
+    const tracked = this.game.quests?.tracked?.();
+    const at = tracked?.at;
+    const show = !!at && this.game.mode === 'playing' && !this.dialogueOpen;
+    if (!show) {
+      this.worldTarget.classList.add('hidden');
+      return;
+    }
+    const pts = Array.isArray(at[0]) ? at : [at];
+    const py = this.game.player.pos.y;
+    const pt = pts.find(([, ty]) => Math.abs(py - ty) < 8);
+    if (!pt) {
+      this.worldTarget.classList.add('hidden');
+      return;
+    }
+    this.game.camera.project(pt[0], pt[1] + 2.7, -2, out);
+    if (!out.visible) {
+      this.worldTarget.classList.add('hidden');
+      return;
+    }
+    this.worldTarget.classList.remove('hidden');
+    this.worldTarget.style.transform = `translate(${Math.round(out.x)}px, ${Math.round(out.y)}px)`;
   }
 
   /* ---------------------------- dialogue --------------------------- */

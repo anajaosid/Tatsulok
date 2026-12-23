@@ -58,6 +58,9 @@ function paintFace(look, variant) {
     if (hair === 'messy') for (let x = 7; x < 26; x += 3) g.fillRect(x, 9, 2, 1 + (x % 2));
     g.fillStyle = shade(hc, 1.8);
     for (let x = 1; x < 64; x += 5) g.fillRect(x, 3 + (x % 3), 2, 1);
+    // hairline shadow — gives the face depth under the fringe
+    g.fillStyle = 'rgba(40,20,10,0.22)';
+    g.fillRect(4, 9, 24, 1);
   } else if (look.tufts) {
     g.fillStyle = look.tufts;
     g.fillRect(36, 15, 24, 5);
@@ -87,6 +90,10 @@ function paintFace(look, variant) {
     g.fillRect(11, ey + 1, 2, 1);
     g.fillRect(19, ey + 1, 2, 1);
   } else {
+    // lash line above each eye makes them read at any size
+    g.fillStyle = look.uncanny ? '#1a3a5a' : '#2a1c16';
+    g.fillRect(10, ey - 1, 3, 1);
+    g.fillRect(19, ey - 1, 3, 1);
     g.fillStyle = look.uncanny ? '#ffffff' : '#efe6da';
     g.fillRect(10, ey, 3, 2);
     g.fillRect(19, ey, 3, 2);
@@ -95,10 +102,17 @@ function paintFace(look, variant) {
     g.fillRect(19, ey, 1, 2);
     g.fillRect(11, ey, 1, 1);
     g.fillRect(20, ey, 1, 1);
+    // eye glint
+    g.fillStyle = '#ffffff';
+    g.fillRect(10, ey, 1, 1);
+    g.fillRect(19, ey, 1, 1);
   }
-  g.fillStyle = 'rgba(70,30,20,0.28)';
+  // nose: a small defined shape instead of a smudge
+  g.fillStyle = 'rgba(70,30,20,0.34)';
   g.fillRect(16, 19, 1, 2);
   g.fillRect(15, 20, 1, 1);
+  g.fillStyle = 'rgba(255,240,220,0.20)';
+  g.fillRect(17, 19, 1, 1);
   if (look.age === 'old' || look.tired) {
     g.fillStyle = 'rgba(60,30,40,0.3)';
     g.fillRect(10, 19, 3, 1);
@@ -141,6 +155,9 @@ function paintFace(look, variant) {
       g.fillRect(13, 24, 1, 1);
       g.fillRect(18, 24, 1, 1);
     }
+    // chin shadow grounds the mouth on the face
+    g.fillStyle = 'rgba(60,26,16,0.16)';
+    g.fillRect(13, 25, 6, 1);
   }
   if (look.mustache) {
     g.fillStyle = look.mustache;
@@ -295,6 +312,13 @@ function buildBody(look, rnd) {
   }
   if (look.stripes) for (let i = 0; i < 4; i++) s.cyl('chest', (0.157 + i * 0.0105) * w, (0.157 + i * 0.0105) * w, 0.022, look.stripes, 0, -0.03 + i * 0.062, 0, { sz: 0.685, open: true });
   if (bottomType === 'skirt') s.cyl('hips', 0.152 * w, 0.2 * w, 0.4, bottom, 0, -0.13, 0, { sz: 0.75, open: true, seg: 14 });
+  // waistband / belt line so the torso and legs read as separate garments
+  if (topType !== 'duster' && topType !== 'dress') {
+    s.cyl('hips', 0.167 * w, 0.164 * w, 0.055, look.belt || shade(bottom, 0.72), 0, 0.045, 0, { seg: 10 });
+  }
+
+  // a real neck so the head never floats on the shoulders
+  s.cyl('neck', 0.058, 0.064, 0.16, skin, 0, -0.03, 0, { seg: 8 });
 
   // arms
   const sleeveLong = ['suit', 'blazer', 'labcoat', 'jacket', 'barong'].includes(topType) || look.longSleeves;
@@ -306,9 +330,15 @@ function buildBody(look, rnd) {
     if (sleeveLong) {
       s.limb(`sh${side}`, 0.06 * w, 0.05, 0.28, armColor);
       s.limb(`el${side}`, 0.05, 0.042, 0.22, armColor);
+      // cuff at the wrist
+      s.cyl(`el${side}`, 0.053, 0.046, 0.03, shade(armColor, 0.7), 0, -0.2, 0, { seg: 8 });
     } else {
       s.limb(`sh${side}`, 0.052 * w, 0.042, 0.28, skin);
-      if (!sleeveNone) s.cyl(`sh${side}`, 0.064 * w, 0.056 * w, 0.14, armColor, 0, -0.07, 0, { seg: 8 });
+      if (!sleeveNone) {
+        s.cyl(`sh${side}`, 0.064 * w, 0.056 * w, 0.14, armColor, 0, -0.07, 0, { seg: 8 });
+        // cuff ring at the sleeve hem
+        s.cyl(`sh${side}`, 0.066 * w, 0.059 * w, 0.028, shade(armColor, 0.7), 0, -0.135, 0, { seg: 8 });
+      }
       s.limb(`el${side}`, 0.043, 0.033, 0.22, skin);
     }
     s.ball(`el${side}`, 0.048, look.gloves || skin, 0, -0.265, 0.005, { sy: 1.2, sz: 0.85, seg: 8 });
@@ -802,7 +832,7 @@ export class Character {
     this.head.position.set(0, 0.14, 0);
     this.head.castShadow = true;
     this.bones.head.add(this.head);
-    if (look.headScale) this.bones.head.scale.setScalar(look.headScale);
+    this.bones.head.scale.setScalar(look.headScale ?? 1.06);
 
     this.shadow = blob();
     this.group.add(this.shadow);
