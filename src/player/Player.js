@@ -169,7 +169,19 @@ export class Player {
   tryStartRail(up) {
     const world = this.game.world;
     const node = world.nodeNear(this.pos.x, this.pos.y, 0.75);
-    if (!node || Math.abs(this.pos.z) > 0.9) return false;
+    if (!node || Math.abs(this.pos.z) > 0.9) {
+      // Standing on a locked staircase (e.g. Paanan ng Hagdan without the
+      // clearance)? Say why instead of ignoring the W press.
+      if (!node && Math.abs(this.pos.z) <= 0.9) {
+        const blocked = world.blockedRailNear(this.pos.x, this.pos.y, 0.75);
+        if (blocked && blocked.flag === 'cleared') {
+          const g = this.game;
+          if (!g.quests.started('m2')) g.quests.start('m2');
+          g.toast('Walang pahintulot — puntahan si Kapitana Luz sa Barangay Hall.', { kind: 'info', duration: 5 });
+        }
+      }
+      return false;
+    }
     let options = world.railsAt(node.id).filter((o) => (up ? o.up : o.down));
     if (!options.length) return false;
     const input = this.game.input;

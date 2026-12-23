@@ -81,6 +81,17 @@ export function buildStairs(world) {
 
   // the lever that realigns the middle flight
   lever(b, 46.9, 10, -1.2, '#e8b93c');
+  // "W" hint at the foot of the stairs — the climb key, plain as day
+  b.sign(35.7, 2.6, -1.7, ['W — AKYAT', 'HAGDAN PA GITNA'], { h: 0.9, bg: '#f5d547', fg: '#111111', stripe: '#111111' });
+  b.box(35.7, 1.3, -1.76, 0.1, 2.6, 0.1, mat('metal', '#6b7075'));
+  world.addInteractable({
+    id: 'hagdan_hint',
+    x: 34.3, y: 0, z: -0.5, r: 2.1, zr: 1.5, key: 'W',
+    prompt: (game) => (game.state.flags.cleared
+      ? 'Umakyat sa Gitna — pindutin ang W'
+      : 'Umakyat sa Gitna (W) — kailangan ng pahintulot'),
+    onUse: (game) => game.toast('Gamitin ang W para umakyat sa hagdan.', { kind: 'info' }),
+  });
   world.addInteractable({
     id: 'spine_lever',
     x: 46.9,

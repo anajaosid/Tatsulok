@@ -664,7 +664,7 @@ export class Game {
     }
     if (best) {
       const text = typeof best.prompt === 'function' ? best.prompt(this) : best.prompt;
-      this.ui.prompt(text);
+      this.ui.prompt(text, best.key);
       const doorUp = best.door === 'in' && input.pressed('up') && !this.world.depthZoneAt(player.pos.x, player.pos.y);
       if ((input.pressed('interact') || doorUp) && player.grounded) best.onUse(this);
       return;

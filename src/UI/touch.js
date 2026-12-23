@@ -44,6 +44,23 @@ export class TouchControls {
     for (const c of [...this.heldCodes]) this.key(c, false);
   }
 
+  /** hide the browser chrome (address bar) while playing */
+  toggleFullscreen() {
+    const el = document.documentElement;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+      return;
+    }
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) {
+      this.game.toast?.('Hindi sinusuportahan ng browser na ito ang fullscreen.', { kind: 'info' });
+      return;
+    }
+    Promise.resolve(req.call(el)).catch(() => {});
+    try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch {}
+  }
+
   build(root) {
     this.el = h('div.touch-ui.hidden');
 
@@ -116,10 +133,15 @@ export class TouchControls {
       btn('F', 'KeyF'), btn('Q', 'KeyQ'),
       btn('C', 'KeyC'), btn('▲', 'Space'),
       btn('E', 'KeyE', 'primary'));
-    const strip = h('div.tstrip', btn('I', 'KeyI'), btn('J', 'KeyJ'), btn('M', 'KeyM'));
     const corner = h('div.tcorner', btn('≡', 'Escape'));
 
-    this.el.append(this.stickBase, cluster, strip, corner);
+    /* top-left icon row, right under the stats: fullscreen + bag/talaarawan/mapa */
+    const fs = h('div.tbtn.ticon', '⛶');
+    fs.title = 'Fullscreen';
+    fs.addEventListener('pointerdown', (e) => { e.preventDefault(); this.toggleFullscreen(); });
+    const icons = h('div.ticons', fs, btn('🎒', 'KeyI', 'ticon'), btn('📔', 'KeyJ', 'ticon'), btn('🗺', 'KeyM', 'ticon'));
+
+    this.el.append(this.stickBase, cluster, icons, corner);
     root.append(this.el);
 
     /* rotate-to-landscape gate */
@@ -128,6 +150,9 @@ export class TouchControls {
       h('h2', 'Ikot ang cellphone — PAHALANG'),
       h('p', 'I-play ang TATSULOK nang pahalagang pahalang (landscape).'),
       h('small', 'Rotate your phone to landscape to play'));
+    const gateFs = h('button.gate-fs', '⛶ Fullscreen — itago ang browser bar');
+    gateFs.addEventListener('click', () => this.toggleFullscreen());
+    this.rot.append(gateFs);
     root.append(this.rot);
   }
 

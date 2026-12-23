@@ -1365,3 +1365,36 @@ kbd {
 @media (pointer: coarse) {
   .hud-hints { display: none; }
 }
+
+/* ---- fix5: top icon row (near the stats) + gate fullscreen ---- */
+.ticons {
+  position: absolute;
+  top: max(114px, calc(env(safe-area-inset-top) + 114px));
+  left: max(14px, env(safe-area-inset-left));
+  display: flex;
+  gap: min(1.8vmin, 10px);
+  pointer-events: none;
+}
+.ticons .tbtn {
+  pointer-events: auto;
+  width: min(8.5vmin, 42px);
+  height: min(8.5vmin, 42px);
+  font-size: min(4vmin, 18px);
+  line-height: 1;
+}
+.gate-fs {
+  margin-top: 18px;
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: #f5d547;
+  background: rgba(10, 10, 14, 0.85);
+  border: 2px solid #f5d547;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.gate-fs:active { background: #f5d547; color: #111; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .ticons { top: max(104px, calc(env(safe-area-inset-top) + 104px)); }
+}

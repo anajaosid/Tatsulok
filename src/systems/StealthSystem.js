@@ -92,12 +92,27 @@ export class StealthSystem {
     const p = game.player.pos;
     let spotted = false;
     if (!game.busy() && level?.dangerous !== false && !level?.safe) {
+      // Dodong: his red zone lives MID-STAIR only. The street below is open —
+      // walk by (and talk to him) freely from the start; climb without the
+      // clearance and he turns you back at the middle of the staircase.
+      const dodong = game.npcs.list.find((n) => n.def.id === 'dodong' && n.visible);
+      const hasPass = s.flags.cleared || game.inventory.has('clearance');
+      if (dodong && !hasPass && !this.hidden &&
+          p.x >= 32.5 && p.x <= 47 && p.y >= 2 && p.y <= 31) {
+        spotted = true;
+        if (!this.seenBy.has(dodong.id)) {
+          this.seenBy.add(dodong.id);
+          dodong.say('Hoy! Walang pahintulot — bumaba ka muna!');
+          game.audio.play('screech', { volume: 0.6 });
+          game.social.standing(-2, 'Nahuli kang umaakyat nang walang papel');
+        }
+      }
       for (const npc of game.npcs.list) {
         if (!npc.visible || npc.engaged) continue;
         if (!['dodong', 'guardg', 'opisyal', 'aurelio'].includes(npc.def.id)) continue;
-        // Dodong only turns you away without a permit; the office guard stands
+        // Dodong is handled by the stair zone above; the office guard stands
         // down once you actually work there; Don Aurelio is no one's capture.
-        if (npc.def.id === 'dodong' && game.state.flags.cleared) continue;
+        if (npc.def.id === 'dodong') continue;
         if (npc.def.id === 'guardg' && game.state.flags.hired) continue;
         const dx = p.x - npc.x;
         const dy = p.y - npc.y;
@@ -155,7 +170,7 @@ export class StealthSystem {
     game.redFlash(0.6);
     game.audio.play('hurt', { volume: 0.8 });
     game.toast('Hinuli ka. Ibinagsak ka sa baba ng hagdan.', { kind: 'bad', duration: 5 });
-    if (!game.state.flags.cleared && game.player.pos.y < 5 && !game.quests.started('m2')) {
+    if (!game.state.flags.cleared && !game.inventory.has('clearance') && !game.quests.started('m2')) {
       game.quests.start('m2');
       game.toast('Kailangan ng pahintulot — puntahan si Kapitana Luz sa Barangay Hall.', { kind: 'info', duration: 6 });
     }

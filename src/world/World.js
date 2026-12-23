@@ -157,6 +157,25 @@ export class World {
     return true;
   }
 
+  /** If a node within radius has rails that all exist but are locked (flag not
+   *  set yet), return one of those rails — otherwise null. Lets the game
+   *  explain "why can't I climb" instead of failing silently. */
+  blockedRailNear(x, y, radius = 0.75) {
+    for (const node of this.nodes.values()) {
+      if (Math.hypot(node.x - x, node.y - y) > radius) continue;
+      let hasRail = false;
+      let blocked = null;
+      for (const rail of this.rails) {
+        if (rail.a !== node.id && rail.b !== node.id) continue;
+        hasRail = true;
+        if (this.railUsable(rail)) return null; // something rideable right here
+        if (!blocked) blocked = rail;
+      }
+      if (hasRail && blocked) return blocked;
+    }
+    return null;
+  }
+
   railsAt(nodeId) {
     const node = this.nodes.get(nodeId);
     const out = [];
