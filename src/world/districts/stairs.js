@@ -50,7 +50,9 @@ export function buildStairs(world) {
 
   // rails
   world.addNode('s0', 33, 0, 0, 'stairs');
-  world.addNode('s1', 45.6, 10, 0, 'stairs');
+  // s1 sits in the landing's walk lane (the catwalk spans z −3.5…−1.3), so the
+  // ride drops you ON the floor instead of mid-air at z 0
+  world.addNode('s1', 45.6, 10, -2.4);
   world.addNode('s2', 31.4, 20, 0, 'stairs');
   world.addNode('s3', 45, 30, 0, 'stairs');
   world.addRail('s0', 's1', 'stair', {
@@ -64,6 +66,7 @@ export function buildStairs(world) {
   });
   world.addRail('s1', 's2', 'stair', {
     via: [[46.6, 10.4, -1.5], [31.2, 19.8, -1.5]],
+    flag: 'm3Aligned', // you must pull the lever before the middle flight rides
     module: 'spine',
     moduleState: 0,
     group: 'stairs',
@@ -97,8 +100,8 @@ export function buildStairs(world) {
     x: 46.9,
     y: 10,
     z: -1.2,
-    r: 1.3,
-    zr: 2.2,
+    r: 1.8,
+    zr: 2.4,
     prompt: (game) =>
       game.state.flags.m3Aligned ? 'Pingga — nakaayos na' : game.state.flags.m3Stuck ? 'Ihanay ang nawalay na hagdan' : 'Lumang pingga sa landing',
     visible: (game) => game.state.flags.m3Stuck === true,

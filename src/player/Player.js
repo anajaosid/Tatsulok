@@ -169,31 +169,46 @@ export class Player {
   tryStartRail(up) {
     const world = this.game.world;
     const node = world.nodeNear(this.pos.x, this.pos.y, 0.75);
-    if (!node || Math.abs(this.pos.z) > 0.9) {
+    if (!node) {
       // Standing on a locked staircase (e.g. Paanan ng Hagdan without the
       // clearance)? Say why instead of ignoring the W press.
-      if (!node && Math.abs(this.pos.z) <= 0.9) {
+      if (Math.abs(this.pos.z) <= 0.9) {
         const blocked = world.blockedRailNear(this.pos.x, this.pos.y, 0.75);
-        if (blocked && blocked.flag === 'cleared') {
-          const g = this.game;
-          if (g.inventory.has('clearance')) {
-            g.toast('May clearance ka na — ipakita kay Guwardiya Dodong (E).', { kind: 'info', duration: 5 });
-          } else {
-            if (!g.quests.started('m2')) g.quests.start('m2');
-            g.toast('Walang pahintulot — puntahan si Kapitana Luz sa Barangay Hall.', { kind: 'info', duration: 5 });
-          }
-        }
+        if (blocked) this.railLockedHint(blocked);
       }
       return false;
     }
+    // Must stand in the node's own depth lane: street nodes are at z 0 (the
+    // old absolute check), landings sit deeper (s1 at z −2.4).
+    if (Math.abs(this.pos.z - node.z) > 0.9) return false;
     let options = world.railsAt(node.id).filter((o) => (up ? o.up : o.down));
-    if (!options.length) return false;
+    if (!options.length) {
+      const locked = world.rails.find((r) => (r.a === node.id || r.b === node.id) && !world.railUsable(r));
+      if (locked) this.railLockedHint(locked);
+      return false;
+    }
     const input = this.game.input;
     const h = (input.held('right') ? 1 : 0) - (input.held('left') ? 1 : 0);
     if (h) options = options.filter((o) => o.dx === h).concat(options.filter((o) => o.dx !== h));
     else options = [...options].sort((a, b) => (a.rail.priority || 0) - (b.rail.priority || 0));
     this.startRail(options[0].rail, node.id);
     return true;
+  }
+
+  /** Why W didn't start a climb — explain instead of failing silently. */
+  railLockedHint(rail) {
+    const g = this.game;
+    if (rail.flag === 'cleared') {
+      if (g.inventory.has('clearance')) {
+        g.toast('May clearance ka na — ipakita kay Guwardiya Dodong (E).', { kind: 'info', duration: 5 });
+      } else {
+        if (!g.quests.started('m2')) g.quests.start('m2');
+        g.toast('Walang pahintulot — puntahan si Kapitana Luz sa Barangay Hall.', { kind: 'info', duration: 5 });
+      }
+    } else if (rail.flag === 'm3Aligned' || rail.module) {
+      if (g.state.flags.m3Aligned) g.toast('Umaandar pa ang hagdan — sandali lang.', { kind: 'info', duration: 4 });
+      else g.toast('Hindi nakaayos ang gitnang hagdan — hanapin ang pingga sa landing.', { kind: 'info', duration: 5 });
+    }
   }
 
   startRail(rail, fromId) {
@@ -271,6 +286,7 @@ export class Player {
     if ((r.t <= 0 && r.dir < 0) || (r.t >= r.len && r.dir > 0)) {
       const node = r.dir > 0 ? b : a;
       this.pos.set(node.x, node.y, node.z);
+      this.lane = node.z; // stay in the node's depth lane (landings sit at z −2.4)
       this.rail = null;
       this.grounded = true;
       this.maxY = node.y;

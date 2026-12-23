@@ -79,6 +79,15 @@ export class Story {
       return;
     }
 
+    // First time you REACH the landing — by rail or by walking up the steps —
+    // the middle flight knocks out of line (rider path fires via rail onEnd;
+    // this catches everyone else; m3Stuck inside midStairs dedupes).
+    if (level === 'ibaba' && !g.player.rail && !s.flags.m3Stuck && g.quests.is('m3', 0) &&
+        p.x > 43.6 && p.x < 48.6 && p.y > 9 && p.y < 11.5) {
+      this.midStairs();
+      return;
+    }
+
     // The trail through the Tuktok (m6 → m7), whichever way you got up here.
     if (level === 'tuktok' && !s.flags.tuktokWired && g.quests.started('m6')) {
       s.flags.tuktokWired = true;
@@ -161,6 +170,10 @@ export class Story {
 
   async useSpineLever() {
     const g = this.game;
+    if (g.world.modules.get('spine')?.anim) {
+      g.toast('Umaandar pa ang hagdan — sandali lang.', { kind: 'info' });
+      return;
+    }
     if (g.state.flags.m3Aligned) {
       g.toast('Nakaayos na ang hagdan.', { kind: 'good' });
       return;
@@ -169,8 +182,8 @@ export class Story {
       await d.narrate('Hinawakan mo ang pingga. Mabigat — parang may pumipigil. Ngunit hila mo pa rin.');
       g.audio.play('lever', { volume: 0.8 });
       g.camera.shake(0.2);
+      g.state.flags.m3Aligned = true; // gate opens; the anim itself still blocks boarding
       await g.world.setModule('spine', 0, { duration: 3.5 });
-      g.state.flags.m3Aligned = true;
       await d.narrate('Bumalik ang hagdan sa lugar niya. Tumunog ang bakal na parang nagpapasalamat.');
       if (g.quests.is('m3', 1)) g.quests.advance('m3');
       g.social.reputation(2, 'Naayos ang gitnang hagdan');
