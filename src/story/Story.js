@@ -57,7 +57,58 @@ export class Story {
   }
 
   update() {
-    /* hooks that need per-frame logic live in SurvivalSystem / SceneMgr */
+    const g = this.game;
+    if (g.mode !== 'playing' || this.locked) return;
+    const s = g.state;
+    const p = g.player.pos;
+    const level = g.sceneManager.currentLevel;
+
+    // The ghost at the foot of the staircase - first crossing after the radio.
+    if (level === 'ibaba' && !s.flags.ghostDone && g.quests.started('m2') &&
+        Math.abs(p.x - 29.6) < 7 && Math.abs(p.y) < 2.5) {
+      s.flags.ghostSeen = true;
+      this.run(async (d) => {
+        g.audio.play('whisper', { volume: 0.5 });
+        await d.wait(0.4);
+        await d.narrate('May nakatayo sa tapat ng hagdan. Mapagod ang balikat — pero nakangiti.');
+        await d.narrate('Si Tatay. Lumingon siya, at nawala sa usok ng ulan.');
+        s.flags.ghostSeen = false;
+        s.flags.ghostDone = true;
+        g.social.log('Nakita mo si Tatay sa eskinita. O ang diwa niya.', 'warn');
+      }).catch(() => {});
+      return;
+    }
+
+    // The trail through the Tuktok (m6 → m7), whichever way you got up here.
+    if (level === 'tuktok' && !s.flags.tuktokWired && g.quests.started('m6')) {
+      s.flags.tuktokWired = true;
+      if (!g.quests.done('m6')) g.quests.complete('m6');
+      if (!g.quests.started('m7')) g.quests.start('m7');
+    }
+
+    // Tatay at the Tuktok - the sighting that starts the trail (m7).
+    if (level === 'tuktok' && g.quests.is('m7', 0) && !s.flags.tataySpotted &&
+        Math.abs(p.x - 14) < 9 && Math.abs(p.y - 60) < 3) {
+      this.run(async (d) => {
+        s.flags.tataySpotted = true;
+        g.audio.play('gaze', { volume: 0.6 });
+        g.quests.advance('m7');
+        await d.wait(0.3);
+        await d.narrate('Doon siya. Ang likod ni Tatay — patungo sa dulo ng daan. Parang walang nakakakita sa kanya kundi ikaw.');
+        g.social.log('Nakita si Tatay sa Tuktok', 'info');
+      }).catch(() => {});
+      return;
+    }
+    if (level === 'tuktok' && s.flags.tataySpotted && !s.flags.tatayCaught &&
+        Math.abs(p.x - 14) < 3.4 && Math.abs(p.y - 60) < 3) {
+      this.run(async (d) => {
+        s.flags.tatayCaught = true;
+        g.audio.play('door_close', { volume: 0.6 });
+        await d.narrate('Hinila siya ng dalawang bantay pabalik sa dilim. Hindi siya lumaban. Hindi ka rin niya napansin.');
+        g.social.log('Dinala si Tatay pabalik. Hindi mo siya naabot.', 'bad');
+      }).catch(() => {});
+      return;
+    }
   }
 
   balikSaIbaba() {
@@ -392,6 +443,172 @@ export class Story {
       level === 'ibaba' ? 'Ano ang kailangan mo, anak? May sardinas, may noodles, may gamot.' : 'Bili ka lang. Panis na ang mga ito kagabi pa.',
       'tindera',
     );
+  }
+
+  /* --------------------- act 2 and 3 (Gitna → Tugatog) ------------- */
+
+  /** m5 stage 1: slip into the Records Room and copy the relocation list. */
+  async recordsRoom() {
+    const g = this.game;
+    const s = g.state;
+    if (g.quests.is('m5', 1) && !g.inventory.has('listahan')) {
+      await this.run(async (d) => {
+        await d.narrate('Takas ang bantay sa pasilyo. Walang alarm sa pinto ng Records Room.');
+        g.audio.play('door_open', { volume: 0.5 });
+        await d.wait(0.8);
+        await d.narrate('Mga folder: "RELOKASYON — IBABA." Kinopya mo ang buong listahan sa papel mo.');
+        g.audio.play('paper', { volume: 0.7 });
+        g.inventory.add('listahan');
+        g.quests.advance('m5');
+        g.audio.play('door_close', { volume: 0.5 });
+        g.social.reputation(3, 'Nakopya ang Listahan ng Relokasyon');
+        g.social.log('May kopya ka na ng listahan. Kailangan mong ibala sila.', 'info');
+        g.toast('Nakuha: Listahan ng Relokasyon', { kind: 'item', icon: 'listahan' });
+      });
+      g.autosaveSoon();
+      return;
+    }
+    await this.run(async (d) => {
+      await d.narrate('Mga file na puro pangalan at address. Walang mukha. Walang kuwento.');
+    });
+  }
+
+  /** m6: the service ladder at x86 - one of three ways up. */
+  async ascendTuktok() {
+    const g = this.game;
+    const s = g.state;
+    if (s.flags.tuktokOpen) {
+      g.toast('Pindutin ang W sa hagdan para umakyat.', { kind: 'info' });
+      return;
+    }
+    const routes = [];
+    if (g.inventory.has('susi_ikot')) routes.push('ang Susi ng Ikot');
+    if (g.inventory.has('imbitasyon')) routes.push('ang imbitasyon ni Don Aurelio');
+    if (s.flags.joyPass) routes.push('ang pass ni Ate Joy');
+    if (!routes.length) {
+      await this.run(async (d) => {
+        await d.narrate('Naka-lock ang serbisyong hagdan. Tatlong paraan ang umaakyat dito: isang imbitasyon mula sa Tuktok, ang Susi ng Ikot ni Tatay, o ang pass ni Ate Joy.');
+      });
+      return;
+    }
+    await this.run(async (d) => {
+      await d.narrate(`Binuksan mo ang lagusan gamit ang ${routes[0]}. Tumunog ang bakal — at bumuka ang daan pataas.`);
+      g.audio.play('gate', { volume: 0.7 });
+      s.flags.tuktokOpen = true;
+      g.social.log('Bukas na ang daan papuntang Tuktok', 'good');
+    });
+    g.toast('Bukas ang hagdan sa Tuktok — pindutin ang W', { kind: 'good', duration: 6 });
+    g.autosaveSoon();
+  }
+
+  /** Joy's permit at the Munisipyo. */
+  async munisipyo() {
+    const g = this.game;
+    const s = g.state;
+    if (g.quests.is('joy', 0)) {
+      await this.run(async (d) => {
+        await d.narrate('Pila, numero, at pirmahan. Matapos ang mahabang pagtatiis...');
+        g.audio.play('paper', { volume: 0.6 });
+        await d.wait(0.7);
+        await d.narrate('Nakuha mo ang rekord ng permit ni Ate Joy. Pirmado na ng tagapagpaganap.');
+        g.audio.play('stamp', { volume: 0.8 });
+        s.flags.joyPermit = true;
+        g.quests.advance('joy');
+        g.social.reputation(2, 'Naayos ang permit ni Ate Joy');
+        g.toast('Nakuha: Permit ni Ate Joy', { kind: 'item', icon: 'clearance' });
+      });
+      g.autosaveSoon();
+      return;
+    }
+    await this.run(async (d) => d.narrate('Puno ng pila at pahabol na pirmahan. Walang bago para sa iyo.'));
+  }
+
+  /** Isabel's gate key in the HQ safe. */
+  async hqSafe() {
+    const g = this.game;
+    if (g.quests.is('isabel', 1) && !g.inventory.has('access_card')) {
+      await this.run(async (d) => {
+        await d.narrate('Bukas ang lagayan. May access card na nakalawit — ang susi ng gate sa silid ni Don Aurelio.');
+        g.audio.play('pickup', { volume: 0.6 });
+        g.inventory.add('access_card');
+        g.quests.advance('isabel');
+        g.toast('Nakuha: Access Card', { kind: 'item', icon: 'access_card' });
+      });
+      g.autosaveSoon();
+      return;
+    }
+    await this.run(async (d) => d.narrate('Mga susi at card. Naka-lock ang iba — hindi sa iyo.'));
+  }
+
+  /** m7 stage 1: drop into the facility under the garden. */
+  async useFacility() {
+    const g = this.game;
+    if (g.quests.active('m7')) {
+      await this.run(async (d) => {
+        if (g.quests.is('m7', 1)) g.quests.advance('m7');
+        await d.narrate('Binuksan ang mabigat na takip. Malamig ang hangin mula sa ibaba — amoy ng luma at bakal.');
+        g.audio.play('gate', { volume: 0.6 });
+      });
+      g.fadeTo(1, 0.5);
+      await g.scheduler.wait(0.6);
+      g.player.place(-48, 47, -4.2);
+      g.fadeTo(0, 0.9);
+      g.autosaveSoon();
+      return;
+    }
+    await this.run(async (d) => d.narrate('Mabigat ang takip. Parang sarado ito mula sa loob.'));
+  }
+
+  async leaveFacility() {
+    const g = this.game;
+    g.fadeTo(1, 0.45);
+    await g.scheduler.wait(0.55);
+    g.player.place(-48, 60, 0.4);
+    g.fadeTo(0, 0.9);
+  }
+
+  /** m7 stage 2: Tatay's empty bed - and the last tape. */
+  async findTatay() {
+    const g = this.game;
+    const s = g.state;
+    if (g.quests.is('m7', 2)) {
+      await this.run(async (d) => {
+        g.audio.play('whisper', { volume: 0.5 });
+        await d.narrate('Higaan lamang. Wala nang tao. Ngunit sa ilalim ng unan — isang cassette.');
+        await d.wait(0.8);
+        if (!g.inventory.has('tape_5')) {
+          g.inventory.add('tape_5');
+          g.audio.play('pickup', { volume: 0.6 });
+          await d.narrate('Nakasulat sa kahon: "Gising."');
+          g.toast('Nakuha: Teyp ni Tatay #5', { kind: 'item', icon: 'tape_5' });
+        }
+        await d.narrate('Hindi na siya rito. Pero alam mo na ngayon — may daan pa hanggang dulo.');
+        g.quests.complete('m7');
+        if (!g.quests.started('m8')) g.quests.start('m8');
+        s.flags.tugatogOpen = true;
+        g.social.log('Wala si Tatay sa pasilidad. May teyp siyang iniwana.', 'warn');
+      });
+      g.autosaveSoon();
+      return;
+    }
+    await this.run(async (d) => d.narrate('Lumang kama at kalawangin na lagayan. Walang iba.'));
+  }
+
+  async useTugatogStair() {
+    const g = this.game;
+    const s = g.state;
+    if (s.flags.tugatogOpen) {
+      g.toast('Pindutin ang W para umakyat sa Tugatog.', { kind: 'info' });
+      return;
+    }
+    if (g.quests.started('m8')) {
+      s.flags.tugatogOpen = true;
+      g.toast('Bukas ang hagdan — pindutin ang W', { kind: 'good' });
+      return;
+    }
+    await this.run(async (d) => {
+      await d.narrate('Sarado ang pribadong hagdan. Walang tatawag sa iyo pataas — hindi ka pa handa sa dulo.');
+    });
   }
 
   /* ------------------------------ shop ------------------------------ */

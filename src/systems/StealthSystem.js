@@ -94,7 +94,11 @@ export class StealthSystem {
     if (!game.busy() && level?.dangerous !== false && !level?.safe) {
       for (const npc of game.npcs.list) {
         if (!npc.visible || npc.engaged) continue;
-        if (!['dodong', 'guardg', 'opisyal', 'kolektor', 'aurelio'].includes(npc.def.id)) continue;
+        if (!['dodong', 'guardg', 'opisyal', 'aurelio'].includes(npc.def.id)) continue;
+        // Dodong only turns you away without a permit; the office guard stands
+        // down once you actually work there; Don Aurelio is no one's capture.
+        if (npc.def.id === 'dodong' && game.state.flags.cleared) continue;
+        if (npc.def.id === 'guardg' && game.state.flags.hired) continue;
         const dx = p.x - npc.x;
         const dy = p.y - npc.y;
         if (Math.abs(dy) > 2) continue;
@@ -108,7 +112,7 @@ export class StealthSystem {
           if (!this.seenBy.has(npc.id)) {
             this.seenBy.add(npc.id);
             npc.say('Hoy! Anong ginagawa mo dito?');
-            game.audio.play('alert', { volume: 0.6 });
+            game.audio.play('screech', { volume: 0.6 });
             game.social.standing(-2, 'Nahuli kang gumagala sa bawal');
           }
           break;
@@ -149,7 +153,7 @@ export class StealthSystem {
     game.state.stats.health = Math.max(20, game.state.stats.health - 15);
     game.social.standing(-8, 'Nahuli ka sa bawal na lugar');
     game.redFlash(0.6);
-    game.audio.play('caught', { volume: 0.8 });
+    game.audio.play('hurt', { volume: 0.8 });
     game.toast('Hinuli ka. Ibinagsak ka sa baba ng hagdan.', { kind: 'bad', duration: 5 });
     game.player.place(30.4, 0, -0.5);
     game.camera.snap(game.player.pos, 1);

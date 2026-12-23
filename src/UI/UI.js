@@ -4,7 +4,6 @@ import { h, clear } from './dom.js';
 import { itemIcon } from '../data/items.js';
 import { LOOKS } from '../data/characters.js';
 import { formatMoney } from '../core/util.js';
-import { faceSVG } from './face.js';
 
 const TEXT_SPEEDS = { slow: 28, normal: 48, fast: 90, instant: 10000 };
 
@@ -177,27 +176,15 @@ export class UI {
 
   /* ---------------------------- dialogue --------------------------- */
 
-  /** Portrait box: an SVG face built from LOOKS, or the narration triangle. */
-  makePortrait(look) {
-    const el = h('div.portrait');
-    if (look) el.innerHTML = faceSVG(look);
-    else {
-      el.classList.add('narr');
-      el.textContent = '▲';
-    }
-    return el;
-  }
-
   /** Show a line and wait until the player advances. */
   say(speakerId, text, { voice = null, name = null } = {}) {
     const look = LOOKS[speakerId];
-    const speaker = name || look?.name || (speakerId === 'elias' ? 'Elias' : speakerId || '');
+    const speaker = name || look?.name || (speakerId === 'elias' ? 'Elias' : speakerId || '▲');
     return new Promise((resolve) => {
       clear(this.dialogueEl);
       const body = h('div.line');
       const next = h('div.next', `▼ ${this.game.input.label('interact')}`);
-      const portrait = this.makePortrait(look);
-      this.dialogueEl.append(portrait, h('div.col', h('div.speaker', speaker), body, next));
+      this.dialogueEl.append(h('div.col', h('div.speaker', speaker), body, next));
       this.dialogueEl.classList.remove('hidden');
       this.dialogueEl.classList.toggle('narration', !look);
       const rate = TEXT_SPEEDS[this.game.settings.textSpeed] || 48;
@@ -232,9 +219,7 @@ export class UI {
         });
         list.append(btn);
       });
-      const look = LOOKS[speakerId];
       this.dialogueEl.append(
-        this.makePortrait(look),
         h('div.col', h('div.speaker', prompt || 'Ano ang gagawin mo?'), list),
       );
       this.dialogueEl.onclick = null;

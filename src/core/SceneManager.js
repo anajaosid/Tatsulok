@@ -88,6 +88,10 @@ export class SceneManager {
       g.ui.subtitle('???', text);
       g.audio.voice('echo_1').then((v) => v.finished.then(() => g.ui.clearSubtitle(text)));
     }
+    if (level === 'apex' && !g.state.flags.apexSeen) {
+      g.state.flags.apexSeen = true;
+      g.ui.titleCard('TUGATOG', 'Ang dulo ng tatsulok', 4);
+    }
   }
 
   onArea(area, snap) {
@@ -113,6 +117,7 @@ function ambienceKey(area) {
 function ambienceFor(area) {
   const id = area?.id || '';
   if (area?.level === 'under' || area?.level === 'lab') return { drips: 0.5, rumble: 0.35, rain: 0 };
+  if (area?.level === 'apex') return { garden: 0.35, wind: 0.4, crowd: 0, rain: 0 };
   if (area?.level === 'tuktok') return { garden: 0.5, wind: 0.25, crowd: 0.1, rain: 0 };
   if (area?.level === 'gitna') {
     if (area.interior) return { office: 0.5, crowd: 0.2, rain: 0.05, wind: 0.1 };

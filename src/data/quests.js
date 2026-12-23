@@ -52,7 +52,7 @@ export const QUESTS = {
     stages: [
       { text: 'Hanapin ang bakas ni Tatay sa Tuktok. Magtanong sa mga tao.', at: [-28, 60] },
       { text: 'Pasukin ang pasilidad sa ilalim ng hardin.', at: [-48, 60] },
-      { text: 'Hanapin si Tatay sa loob ng pasilidad.', at: [-44, 47] },
+      { text: 'Hanapin si Tatay sa loob ng pasilidad.', at: [-50.3, 47] },
     ],
   },
   m8: {
@@ -81,9 +81,9 @@ export const QUESTS = {
   gumamela: { title: 'Gumamela para kay Bea', act: 'IBABA', stages: [{ text: 'Humanap ng tunay na bulaklak para kay Bea. May bitak daw ng liwanag sa bahang guho (silangan).', at: [116, 0] }, { text: 'Ibigay ang gumamela kay Bea.', at: [-9.5, 0] }] },
   boyet: { title: 'Utang ni Boyet', act: 'IBABA', stages: [{ text: 'Sinisingil si Boyet ng Kolektor. Kausapin si Boyet o ang Kolektor.', at: [62, 0] }] },
   pacing: { title: 'Mga Litrato ni Lola Pacing', act: 'IBABA', stages: [{ text: 'Nasa nakatagilid na bahay sa eskinita ang mga litrato. Paikutin ang bahay.', at: [23, 0] }, { text: 'Ibalik ang mga litrato kay Lola Pacing.', at: [20, 0] }] },
-  rina: { title: 'Pasanin ni Rina', act: 'GITNA', stages: [{ text: 'Kailangan ni Rina ng ₱300 para sa anak niya, o ng taong sasalo sa trabaho niya.', at: [2, 30] }] },
+  rina: { title: 'Pasanin ni Rina', act: 'GITNA', stages: [{ text: 'Kailangan ni Rina ng ₱300 para sa anak niya, o ng taong sasalo sa trabaho niya.', at: [-4.6, 30] }] },
   joy: { title: 'Permit ni Ate Joy', act: 'GITNA', stages: [{ text: 'Binawi ang permit ni Ate Joy. Ayusin ang rekord sa Munisipyo (gabi man o araw).', at: [90, 30] }, { text: 'Ibalita kay Ate Joy.', at: [-62, 30] }] },
-  dizon: { title: 'Ang Leksiyon', act: 'GITNA', stages: [{ text: 'Hinahanap ni Ma’am Dizon ang lumang lesson plan sa Silid 6-B ng paaralan sa Ibaba.', at: [-79, 0] }, { text: 'Ibigay kay Ma’am Dizon ang lesson plan.', at: [-42, 30] }] },
+  dizon: { title: 'Ang Leksiyon', act: 'GITNA', stages: [{ text: 'Hinahanap ni Ma’am Dizon ang lumang lesson plan sa Silid 6-B ng paaralan sa Ibaba.', at: [-79, 0] }, { text: 'Ibigay kay Ma’am Dizon ang lesson plan.', at: [7.5, 30] }] },
   isabel: { title: 'Ang Gintong Kulungan', act: 'TUKTOK', stages: [{ text: 'Gusto ni Isabel makaalis. Kausapin siya.', at: [-24, 60] }, { text: 'Kunin ang susi ng gate sa silid ni Don Aurelio sa HQ.', at: [58, 60] }, { text: 'Ibigay kay Isabel ang daan palabas.', at: [-24, 60] }] },
   belen: { title: 'Liham ng Ina', act: 'TUKTOK', stages: [{ text: 'Ihatid ang liham ni Yaya Belen sa anak niyang si Inday sa court ng Ibaba.', at: [-60, 0] }, { text: 'Bumalik kay Yaya Belen kapag may sagot na si Inday.', at: [-50, 60] }] },
 };

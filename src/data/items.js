@@ -16,6 +16,7 @@ export const ITEMS = {
   drawing: { name: 'Guhit ni Bea', desc: '"Ang lihim na hagdan, Kuya." May arrow sa likod ng labahan.', key: true, icon: 'drawing' },
   baterya_radyo: { name: 'Baterya ng Radyo', desc: 'Para sa lumang radyo ni Mang Kulas.', key: true, icon: 'battery' },
   litrato: { name: 'Mga Litrato ni Lola Pacing', desc: 'Kupas na. Isang pamilyang buo pa.', key: true, icon: 'photo' },
+  photo: { name: 'Litrato ng Pamilya', desc: 'Naka-smile kayo lahat — noong may araw pa.', key: true, icon: 'photo' },
   file_tatay: { name: 'File ni Tatay', desc: '"DELA CRUZ, RAMON — LUMIPAT." May pulang tatak: PANTAY.', key: true, icon: 'folder' },
   listahan: { name: 'Listahan ng Relokasyon', desc: 'Kopya ng listahan ni Salcedo. Kasama sa dulo ang inyong apelyido.', key: true, icon: 'folder' },
   imbitasyon: { name: 'Imbitasyon ni Don Aurelio', desc: 'Gintong papel. "Inaasahan ka sa Tuktok."', key: true, icon: 'card' },

@@ -11,7 +11,7 @@ export function buildStreet(world) {
     y: 0,
     z: -1.0,
     r: 1.4,
-    prompt: (game) => (game.state.flags.waterFetched ? 'Igiban ng Bayan — may tubig pa' : 'Igiban ng Bayan — ₱5 kada balde'),
+    prompt: (game) => (game.state.waterDay === game.state.day ? 'Igiban ng Bayan — may tubig pa' : 'Igiban ng Bayan — ₱5 kada balde'),
     onUse: async (game) => {
       await game.story.pumpWater();
     },

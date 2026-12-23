@@ -6,6 +6,22 @@ const has = (g, id) => g.inventory.has(id);
 const give = (g, id, n = 1) => g.inventory.add(id, n);
 const take = (g, id, n = 1) => g.inventory.remove(id, n);
 
+/** m5 stage 2: once every family on the list has been warned, the act turns. */
+function warnDone(g, s) {
+  const kulasOk = s.flags.warned_kulas || s.flags.kulasGone;
+  if (!s.flags.warned_nena || !s.flags.warned_pacing || !kulasOk) return;
+  if (g.quests.done('m5')) return;
+  g.quests.complete('m5');
+  if (!g.quests.started('m6')) g.quests.start('m6');
+  s.flags.promoted = true;
+  if (!g.inventory.has('imbitasyon')) g.inventory.add('imbitasyon');
+  g.social.standing(5, 'Naitaas — Supervisor');
+  g.social.log('Naihatid ang babala sa listahan. May bagong sulat para sa iyo.', 'good');
+  g.toast('Trabaho: Supervisor — ₱650 kada araw', { kind: 'good', duration: 6 });
+  setTimeout(() => g.toast('Nakuha: Imbitasyon ni Don Aurelio', { kind: 'item', icon: 'imbitasyon' }), 1600);
+  g.autosaveSoon();
+}
+
 export const TALKS = {
   /* =============================== IBABA =============================== */
 
@@ -79,6 +95,17 @@ export const TALKS = {
 
   async nena(d) {
     const g = this.game;
+    const s = g.state;
+    if (g.quests.is('m5', 2) && has(g, 'listahan') && !s.flags.warned_nena) {
+      s.flags.warned_nena = true;
+      await d.say('elias', 'Aling Nena... may listahan ng relokasyon. Baka kasama kayo.');
+      await d.say('nena', 'Naku, anak... Salamat sa babala. Mag-iingat kami. Hinding-hindi ko ito makakalimutan.');
+      g.social.rel('nena', 12);
+      g.social.reputation(2, 'Nabalaan ang sari-sari store');
+      g.social.log('Nabalaan si Aling Nena sa listahan', 'good');
+      warnDone(g, s);
+      return;
+    }
     await d.say('nena', 'Ano ba ang kailangan mo, anak? Pera muna bago kuha.');
     await this.shop(
       [
@@ -185,6 +212,16 @@ export const TALKS = {
       await d.narrate('Wala si Mang Kulas. Ang radyo niya, wala rin. Parang hindi siya narito kailanman.');
       return;
     }
+    if (g.quests.is('m5', 2) && has(g, 'listahan') && !s.flags.warned_kulas) {
+      s.flags.warned_kulas = true;
+      await d.say('elias', 'Mang Kulas... may listahan ng relokasyon. Kayo po at ang iba.');
+      await d.say('kulas', 'Alam ko na, anak. Narinig ko na sa radyo. Tuloy ka lang — hindi nila tayo basta-basta madadala.');
+      g.social.rel('kulas', 12);
+      g.social.reputation(2, 'Nabalaan si Mang Kulas');
+      g.social.log('Nabalaan si Mang Kulas sa listahan', 'good');
+      warnDone(g, s);
+      return;
+    }
     if (has(g, 'baterya_radyo') && g.quests.is('kulas', 1)) {
       take(g, 'baterya_radyo');
       g.quests.advance('kulas');
@@ -271,6 +308,24 @@ export const TALKS = {
   async pacing(d) {
     const g = this.game;
     const s = g.state;
+    if (g.quests.is('m5', 2) && has(g, 'listahan') && !s.flags.warned_pacing) {
+      s.flags.warned_pacing = true;
+      await d.say('elias', 'Lola Pacing... may listahan ng relokasyon. Maghanda po kayo.');
+      await d.say('pacing', 'Salamat, anak. Handa na kami. Nanatili tayo rito — hangga\'t may nananatili.');
+      g.social.rel('pacing', 12);
+      g.social.reputation(2, 'Nabalaan si Lola Pacing');
+      g.social.log('Nabalaan si Lola Pacing sa listahan', 'good');
+      warnDone(g, s);
+      return;
+    }
+    if (g.quests.active('relief') && !s.flags.relief_pacing && g.inventory.has('relief')) {
+      take(g, 'relief');
+      s.flags.relief_pacing = true;
+      g.social.rel('pacing', 8);
+      await d.say('elias', 'Para sa inyo ito, Lola Pacing. Galing sa Barangay.');
+      await d.say('pacing', 'Anak, salamat... Hindi ko inakala na may maiiwan pa sa amin.');
+      return;
+    }
     if (has(g, 'litrato')) {
       take(g, 'litrato');
       if (g.quests.started('pacing')) g.quests.complete('pacing');
@@ -410,14 +465,18 @@ export const TALKS = {
         { label: 'Hindi. Hindi ko gagawin iyon.', hint: 'Delikado' },
       ], { speakerId: 'salcedo', prompt: 'G. Salcedo' });
       if (i === 0) {
+        s.flags.fired = false;
         g.social.standing(5, 'Tumanggap ng gawain kay Salcedo');
         g.quests.advance('m5');
         await d.say('salcedo', 'Mabuti. Records Room, gabi o araw — kung wala ang tagabantay, mas mabilis.');
         await d.say('salcedo', 'At Elias... huwag mong basahin habang nandoon ka. Baka hindi ka makatulog.');
         return;
       }
+      s.flags.fired = true;
       g.social.standing(-4, 'Tinanggihan si Salcedo');
-      await d.say('salcedo', 'Matigas ang ulo mo. Katulad ng tatay mo.');
+      g.toast('Natanggal ka sa Montemayor Holdings', { kind: 'warn', duration: 6 });
+      g.social.log('Tinanggal ka sa trabaho. Walang notice.', 'bad');
+      await d.say('salcedo', 'Matigas ang ulo mo. Katulad ng tatay mo. Bukas pa lang, wala ka nang talaan.');
       return;
     }
     if (g.quests.is('m4', 0)) {
@@ -484,9 +543,6 @@ export const TALKS = {
   async dizon(d) {
     const g = this.game;
     const s = g.state;
-    if (has(g, 'guro') || (g.inventory.has('guro'))) {
-      // no item id 'guro' — notes path below
-    }
     if (s.notes.includes('guro') && !s.flags.lessonPlan) {
       const i = await d.choose([
         { label: 'Nahanap ko ang lesson plan sa Silid 6-B', hint: '' },
@@ -524,10 +580,13 @@ export const TALKS = {
     const s = g.state;
     if (g.quests.active('joy') && s.flags.joyPermit) {
       s.flags.joyPermit = false;
+      s.flags.joyPass = true;
       g.quests.advance('joy');
       g.social.rel('joy', 12);
       await d.say('elias', 'Ate Joy... nakuha ko ang permit mo. Pirmado na.');
       await d.say('joy', 'Elias!! Salamat! Akala ko, wala na akong makakain sa Gitna.');
+      await d.say('joy', 'Heto — pass ko sa serbisyo. Ipakita mo na lang sa hagdan pataas. Baka makatulong sa iyo.');
+      g.toast('Nakuha: Pass ni Ate Joy (daan sa Tuktok)', { kind: 'item', icon: 'clearance' });
       return;
     }
     if (!g.quests.started('joy')) {
@@ -691,6 +750,10 @@ export const TALKS = {
     const g = this.game;
     const s = g.state;
     if (s.flags.ending) return;
+    if (!g.quests.started('m8')) {
+      await d.say('aurelio', 'Hindi pa panahon, Elias. Umakyat ka muna nang buo — hangga\'t hindi mo alam kung sino ang nasa dulo.');
+      return;
+    }
     await d.say('aurelio', 'Naabot mo rin ang tuktok, Elias. Nabalitaan ko ang lahat ng ginawa mo — bawat tulong, bawat pagtanggi.');
     g.audio.voice('don_offer').then((v) => {
       g.ui.subtitle('Don Aurelio', g.audio.lineText('don_offer'));
