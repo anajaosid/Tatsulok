@@ -16,10 +16,12 @@ export function buildStairs(world) {
   // great columns
   for (const x of [30.6, 49.4]) b.cyl(x, 15, -4.6, 0.7, 0.85, 30, concrete, { seg: 12 });
 
-  // flight A: street to the first landing (last step top = 9.9 = landing top)
+  // flight A: street to the first landing (last step top = 9.9 = landing top).
+  // The landing's west end starts AT A's top step (45.6) so the flight meets
+  // the platform at its edge instead of the deck hanging past the stair.
   stairFlight(b, [31, 0, Z], [45.6, 9.9, Z], { width: 2.1, step });
-  catwalk(b, 43.6, 48.6, 9.94, Z, { width: 2.2, color: '#7a7f84' });
-  b.solid(43.6, 48.6, 9.5, 9.9, Z - 1.1, Z + 1.1);
+  catwalk(b, 45.6, 48.6, 9.94, Z, { width: 2.2, color: '#7a7f84' });
+  b.solid(45.6, 48.6, 9.5, 9.9, Z - 1.1, Z + 1.1);
 
   // flight B: the middle leg of the switchback — static, always connected
   stairFlight(b, [47.2, 9.9, Z], [31.6, 20, Z], { width: 2.1, step });
@@ -49,8 +51,10 @@ export function buildStairs(world) {
   // rails
   world.addNode('s0', 33, 0, 0, 'stairs');
   // s1 sits in the landing's walk lane (the catwalk spans z −3.5…−1.3), so the
-  // ride drops you ON the floor instead of mid-air at z 0; y = grating top
-  world.addNode('s1', 45.6, 9.94, -2.4);
+  // ride drops you ON the floor instead of mid-air at z 0; y = grating top.
+  // x 47.6: just east of flight B's bottom step, so standing here puts that
+  // last step AT your feet instead of B's steps slicing through your legs.
+  world.addNode('s1', 47.6, 9.94, -2.4);
   // s2 in landing 2's walk lane — z 0 there has NO floor (it used to drop you
   // twenty metres to the street the moment you let go of W)
   world.addNode('s2', 31.4, 20.04, -2.6, 'stairs');
@@ -84,9 +88,10 @@ export function buildStairs(world) {
     b.sign(35.7, 2.6, -1.15, ['W — AKYAT', 'HAGDAN PA GITNA'], { h: 0.9, bg: '#f5d547', fg: '#111111', stripe: '#111111' });
     b.box(35.7, 1.3, -1.21, 0.1, 2.6, 0.1, mat('metal', '#6b7075'));
   })();
-  // gate warning, mounted on landing 1 instead of hidden behind the flight
-  b.sign(44.8, 11.4, -1.18, ['▲ HAGDAN PAATAS ▲', 'KUMAPIT'], { h: 0.9, bg: '#f5d547', fg: '#111', stripe: '#111' });
-  b.box(44.8, 10.65, -1.24, 0.1, 1.5, 0.1, mat('metal', '#6b7075'));
+  // gate warning, mounted west of the A/B junction so it never sits on top of
+  // the step where the two flights meet the platform
+  b.sign(41.5, 11.6, -1.18, ['▲ HAGDAN PAATAS ▲', 'KUMAPIT'], { h: 0.9, bg: '#f5d547', fg: '#111', stripe: '#111' });
+  b.box(41.5, 10.85, -1.24, 0.1, 1.5, 0.1, mat('metal', '#6b7075'));
 
   // balustrade around the stairwell mouth — makes the opening read from the
   // deck like a subway entrance and stops accidental walk-offs. East end is
@@ -125,7 +130,10 @@ export function buildStairs(world) {
   });
   // warning signs and clutter
   P.wires(b, 30, 50, 16, -4.2, 6, 71);
-  b.lamp(46.5, 11.6, -4.4, '#cfe0ff', 8, 9, { flicker: true });
+  // steady: this lamp sits on the A/B junction — when it flickered dark the
+  // lower steps of flight B vanished against the backdrop and the landing
+  // looked detached from the stair
+  b.lamp(46.5, 11.6, -4.4, '#cfe0ff', 8, 9);
   b.lamp(31.5, 21.6, -4.4, '#ffe2b0', 8, 9, { flicker: true });
   b.lamp(46.8, 33.2, -4.1, '#ffe2b0', 7, 8.5, { flicker: true });
 }
