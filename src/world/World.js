@@ -203,7 +203,14 @@ export class World {
   }
 
   depthZoneAt(x, y) {
-    return this.depthZones.find((z) => x >= z.x0 && x <= z.x1 && Math.abs(y - z.y) < 1.2) || null;
+    // zones may declare an explicit y band (y0/y1); otherwise the classic
+    // ±1.2 m tolerance around z.y applies
+    return this.depthZones.find((z) => {
+      if (x < z.x0 || x > z.x1) return false;
+      const y0 = z.y0 ?? z.y - 1.2;
+      const y1 = z.y1 ?? z.y + 1.2;
+      return y >= y0 && y <= y1;
+    }) || null;
   }
 
   areaAt(x, y, z = 0) {

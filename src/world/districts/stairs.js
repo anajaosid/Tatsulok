@@ -24,32 +24,25 @@ export function buildStairs(world) {
   // flight B: the middle leg of the switchback — static, always connected
   stairFlight(b, [47.2, 9.9, Z], [31.6, 20, Z], { width: 2.1, step });
 
-  // landing 2 and flight C (last step top = 31.6, above the Gitna floor)
+  // landing 2 and flight C — C lands flush with the Gitna deck (y 30). The
+  // deck is cut open over the flight (see gitna.js), so the stair rises
+  // through a stairwell mouth, subway-style: no raised platform, nothing
+  // blocking the floor on either side.
   catwalk(b, 29.4, 34.4, 20.04, Z, { width: 2.2, color: '#7a7f84' });
   b.solid(29.4, 34.4, 19.7, 20, Z - 1.1, Z + 1.1);
-  stairFlight(b, [31, 20, Z], [46.2, 31.6, Z], { width: 2.1, step });
-  // raised stairhead on the Gitna floor — sits ON the deck (no coplanar
-  // z-fight) and lets the stairs read from above instead of being buried
-  b.block(43, 50, 31.2, 31.64, -4.4, 0.4, mat('checker', '#9aa398'));
-  b.solid(43, 50, 31.1, 31.64, -4.4, 0.4);
-  for (const cx of [43.8, 46.6, 49.4]) {
-    b.box(cx, 30.8, -3.9, 0.34, 1.6, 0.34, mat('metal', '#6b7075'));
-    b.box(cx, 30.8, -0.1, 0.34, 1.6, 0.34, mat('metal', '#6b7075'));
+  stairFlight(b, [31, 20, Z], [46.2, 30, Z], { width: 2.1, step });
+  // solid treads on C only, so you can stroll down from the deck to
+  // landing 2 (A and B stay rail-only — walking them would bypass the
+  // clearance gate). Each tread mirrors stairFlight's own step box.
+  {
+    const n = Math.round(10 / 0.32); // == stairFlight's step count for C
+    const sx = 15.2 / n, sy = 10 / n;
+    for (let i = 0; i < n; i++) {
+      const cx = 31 + sx * (i + 0.5);
+      const top = 20 + sy * (i + 1);
+      b.solid(cx - (sx + 0.04) / 2, cx + (sx + 0.04) / 2, top - 0.28, top, Z - 1.05, Z + 1.05);
+    }
   }
-  // safety rail along the back edge of the stairhead
-  for (let rx = 43.3; rx <= 50; rx += 1.1)
-    b.box(rx, 32.1, -4.3, 0.07, 1.0, 0.07, mat('rust', '#9b7660'), { shadow: false });
-  b.box(46.6, 32.6, -4.3, 6.7, 0.07, 0.09, mat('rust', '#9b7660'), { shadow: false });
-  // three steps down to the street on the east side (each top 0.4 lower)
-  const down = mat('concrete', '#8f8b83');
-  b.block(50, 50.6, 30, 31.24, -1.4, 0.6, down);
-  b.block(50.6, 51.2, 30, 30.84, -1.4, 0.6, down);
-  b.block(51.2, 51.8, 30, 30.44, -1.4, 0.6, down);
-  b.block(51.8, 52.4, 30, 30.04, -1.4, 0.6, down);
-  b.solid(50, 50.6, 30, 31.24, -1.4, 0.6);
-  b.solid(50.6, 51.2, 30, 30.84, -1.4, 0.6);
-  b.solid(51.2, 51.8, 30, 30.44, -1.4, 0.6);
-  b.solid(51.8, 52.4, 30, 30.04, -1.4, 0.6);
   // filler under landing 2 (kept 6 mm below the grating to avoid z-fighting)
   b.block(29.4, 34.4, 19.86, 19.94, -4.4, 0.2, mat('concrete', '#8f8b83'));
 
@@ -61,8 +54,9 @@ export function buildStairs(world) {
   // s2 in landing 2's walk lane — z 0 there has NO floor (it used to drop you
   // twenty metres to the street the moment you let go of W)
   world.addNode('s2', 31.4, 20.04, -2.6, 'stairs');
-  // s3 on the raised stairhead (y 31.6, above the Gitna deck)
-  world.addNode('s3', 45, 31.64, 0, 'stairs');
+  // s3 on the deck at floor level, beside the stairwell mouth — step off in
+  // any direction and you're simply walking on the Gitna floor
+  world.addNode('s3', 45, 30, 0, 'stairs');
   world.addRail('s0', 's1', 'stair', {
     via: [[31.4, 0.4, -1.5], [45.4, 9.8, -1.5]],
     flag: 'cleared',
@@ -93,6 +87,28 @@ export function buildStairs(world) {
   // gate warning, mounted on landing 1 instead of hidden behind the flight
   b.sign(44.8, 11.4, -1.18, ['▲ HAGDAN PAATAS ▲', 'KUMAPIT'], { h: 0.9, bg: '#f5d547', fg: '#111', stripe: '#111' });
   b.box(44.8, 10.65, -1.24, 0.1, 1.5, 0.1, mat('metal', '#6b7075'));
+
+  // balustrade around the stairwell mouth — makes the opening read from the
+  // deck like a subway entrance and stops accidental walk-offs. East end is
+  // open (the entrance at the top tread); the south side stops at x44.8 so
+  // the ride surfaces through the gap instead of clipping the rail.
+  (function mouthRails() {
+    const railMat = mat('rust', '#9b7660');
+    const post = (x, y, z) => b.box(x, y + 0.5, z, 0.07, 1.0, 0.07, railMat, { shadow: false });
+    const barH = (x0, x1, y, z) => b.box((x0 + x1) / 2, y, z, x1 - x0, 0.07, 0.09, railMat, { shadow: false });
+    // north rim (stands on the apron, 0.4 m below the road)
+    for (let x = 37.9; x <= 46.2; x += 1.1) post(x, 29.6, -3.6);
+    barH(37.8, 46.22, 30.6, -3.6);
+    b.solid(37.8, 46.22, 29.6, 30.5, -3.65, -3.55);
+    // south rim, west part only (gap x44.8–46.22 = ride exit / step-up)
+    for (let x = 37.9; x <= 44.7; x += 1.1) post(x, 30, -1.3);
+    barH(37.8, 44.8, 31.0, -1.3);
+    b.solid(37.8, 44.8, 30, 30.9, -1.3, -1.2);
+    // west rim (walkers approach from the east deck)
+    for (let z = -3.5; z <= -1.4; z += 1.05) post(37.8, 30, z);
+    b.box(37.8, 31.0, -2.45, 0.09, 0.07, 2.3, railMat, { shadow: false });
+    b.solid(37.7, 37.8, 30, 30.9, -3.6, -1.3);
+  })();
 
   // continuous backdrop behind the whole staircase — fills the y 15–30 band
   // where the ibaba group has already hidden itself and gitna hasn't started,

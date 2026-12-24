@@ -16,19 +16,37 @@ export function buildGitna(world) {
   const rnd = seeded(77);
 
   // ---- ground: a clean-ish concrete deck ----
-  b.solid(-70, 97, Y - 3, Y, -12, 6);
+  // Stairwell mouth: flight C rises through the deck here (subway-style),
+  // so the collision slab, road and sidewalk are cut around the opening.
+  // HX1 is the exact east edge of C's top tread (46.22) — flush, no lip.
+  const HX0 = 37.8, HX1 = 46.22, HZ0 = -3.6, HZ1 = -1.3;
+  b.solid(-70, HX0, Y - 3, Y, -12, 6);
+  b.solid(HX1, 97, Y - 3, Y, -12, 6);
+  b.solid(HX0, HX1, Y - 3, Y, -12, HZ0);
+  b.solid(HX0, HX1, Y - 3, Y, HZ1, 6);
   const street = mat('asphalt', '#b9b7b2');
   const walk = mat('sidewalk', '#b3aea4');
-  b.block(-70, 97, Y - 0.4, Y, -1.7, 1.7, street);
-  b.block(-70, 97, Y - 0.4, Y + 0.002, -3.6, -1.7, walk);
+  b.block(-70, HX0, Y - 0.4, Y, -1.7, 1.7, street);
+  b.block(HX1, 97, Y - 0.4, Y, -1.7, 1.7, street);
+  b.block(HX0, HX1, Y - 0.4, Y, HZ1, 1.7, street);
+  b.block(-70, HX0, Y - 0.4, Y + 0.002, -3.6, -1.7, walk);
+  b.block(HX1, 97, Y - 0.4, Y + 0.002, -3.6, -1.7, walk);
   b.block(-70, 97, Y - 0.4, Y + 0.002, 1.7, 2.5, mat('concrete_dirty', '#8f8b83'));
   b.block(-70, 97, Y - 1.4, Y - 0.4, -14, -3.6, mat('concrete_dirty', '#77736c'));
   b.block(-70, 97, Y - 1.4, Y - 0.4, 2.5, 6, mat('concrete_dirty', '#6d6a63'));
+  // shaft liners: the deck's collision slab runs y27–30 but its visual skin
+  // is only ~1.4 m thick, so the cut gets real walls — no sky peeking out
+  // from under the road when you look into the stairwell.
+  const liner = mat('concrete_dirty', '#5f5c56');
+  b.block(HX0 - 0.15, HX0, Y - 3, Y - 0.4, HZ0, HZ1, liner); // west wall
+  b.block(HX1, HX1 + 0.15, Y - 3, Y - 0.4, HZ0, HZ1, liner); // east wall
+  b.block(HX0, HX1, Y - 3, Y - 1.4, HZ0 - 0.15, HZ0, liner); // north wall
+  b.block(HX0, HX1, Y - 3, Y - 0.4, HZ1, HZ1 + 0.15, liner); // south wall
   // lane markings
-  for (let x = -66; x < 94; x += 9) b.box(x, Y - 0.38, 0, 3.4, 0.02, 0.12, mat('painted_clean', '#d8d4c8'), { shadow: false });
+  for (let x = -66; x < 94; x += 9) b.box(x, Y - 0.005, 0, 3.4, 0.02, 0.12, mat('painted_clean', '#d8d4c8'), { shadow: false });
   // drain grates
   for (let x = -64; x < 92; x += 17 + rnd() * 7) {
-    b.box(x, Y - 0.01, 2.05, 1.0, 0.02, 0.4, mat('rust', '#4a443d'), { shadow: false });
+    b.box(x, Y - 0.006, 2.05, 1.0, 0.02, 0.4, mat('rust', '#4a443d'), { shadow: false });
   }
 
   officesWest(world, b, rnd);
@@ -51,6 +69,10 @@ export function buildGitna(world) {
 
   world.addDepthZone({ x0: -46, x1: -30, y: Y, zMin: -6, zMax: 0.6 });
   world.addDepthZone({ x0: 33, x1: 46, y: Y, zMin: -5, zMax: 0.6 });
+  // stairwell band: keeps your lane put the whole way down flight C's
+  // walkable treads (the ±1.2 m zones only cover the deck, and lane-0
+  // damping would otherwise drag you off the steps mid-descent)
+  world.addDepthZone({ x0: 29, x1: 46.3, y0: 19.4, y1: 31.2, zMin: -5, zMax: 0.6 });
 }
 
 /* ---------------------------------------------------- west offices */
@@ -161,12 +183,13 @@ function streetEast(world, b, rnd) {
 /* ------------------------------------------------------------ terminal */
 
 function terminal(world, b) {
-  P.jeepney(b, 38, Y, -4.4, { sign: 'GITNA - TERMINAL', facing: 1 });
-  // parked east of the stairhead so its roof never clips the raised landing
+  P.jeepney(b, 38, Y, -4.5, { sign: 'GITNA - TERMINAL', facing: 1 });
+  // parked east of the stairwell mouth so its roof never clips the opening
   P.jeepney(b, 56.5, Y, -4.8, { sign: 'TUKTOK - IKOT', facing: -1, body: '#cfd4d9', stripe: '#2e6db4' });
   P.tricycle(b, 33.5, Y, -1.6, { color: '#3d7a68', facing: 1 });
   P.bench(b, 35.4, Y, -2.5, 2.2, '#7a6a55');
-  P.streetLamp(world, b, 42, Y, -3.4, { color: '#ffe2b0', h: 6, flicker: true });
+  // flicker lamp moved east of the stairwell mouth (x42 now hangs over the opening)
+  P.streetLamp(world, b, 47.4, Y, -3.4, { color: '#ffe2b0', h: 6, flicker: true });
   P.loudspeaker(b, 48.4, Y + 4.6, -3.5, -1);
   b.sign(41, Y + 5.0, -3.3, ['TERMINAL', 'SUNOD NA BYAHE: 5 MIN'], { h: 0.7, bg: '#2f5d7a', fg: '#eef3f7', stripe: '#eef3f7' });
 }
